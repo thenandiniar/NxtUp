@@ -74,6 +74,10 @@
 
   async function request(route,options = {}) {
     if (!client) return fetch(route,options);
+    if (route.startsWith('/api/intake/')) {
+      const {session} = await result(client.auth.getSession());
+      return fetch(route,{...options,headers:{...options.headers,...(session ? {Authorization:'Bearer '+session.access_token} : {})}});
+    }
     try { return await cloudRequest(route,options); }
     catch (error) {
       console.error('NextStop data request failed',error.code || error.name);

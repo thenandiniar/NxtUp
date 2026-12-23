@@ -64,3 +64,17 @@ Create a project under an authorized account, link it with npx supabase link --p
 - npx supabase test db checks guest visibility, user isolation, reminder dedupe and review transitions against local Postgres.
 
 See the [Supabase local development guide](https://supabase.com/docs/guides/local-development).
+
+## Opportunity ingestion
+
+The reviewer workspace offers **Run Ingestion Now** and the equivalent `npm run ingest` command. Run the app first. With Supabase configured, the CLI uses a current reviewer access token supplied through `NEXTSTOP_INGEST_TOKEN`; the browser uses its signed-in session. With no Supabase configuration, the CLI uses the local reviewer key. Run `npm run ingest -- --watch` to collect immediately and repeat every 24 hours while the process is running, or schedule the one-shot command with a local task runner.
+
+| Adapter | Default source and conditions |
+| --- | --- |
+| Internships | [Summer2027-Internships](https://github.com/vanshb03/Summer2027-Internships), [MIT license](https://github.com/vanshb03/Summer2027-Internships/blob/dev/LICENSE.txt). The adapter checks GitHub's SPDX identifier and imports table facts. The default list primarily covers North American roles. |
+| Funding | [NSF Funding RSS](https://www.nsf.gov/rss), filtered for student grants, scholarships, fellowships and open-source mentorship. Review country and applicant eligibility before approval. |
+| Hackathons | Set `NEXTSTOP_MLH_FEED_URL` and/or `NEXTSTOP_DEVPOST_RSS_URL` only for an official or explicitly permitted syndication endpoint. These sources are disabled by default. The adapter does not scrape event pages. |
+
+Set `NEXTSTOP_TRACKER_REPO` to choose another MIT or CC0-1.0 tracker and `NEXTSTOP_FUNDING_RSS_URL` for a permitted funding syndication feed. RSS publication dates and event end dates are never used as application deadlines. Fees appear only when supplied by a source or reviewer. Fellowships retain a source tag within the existing Scholarships category, and open-source mentorship uses Open source.
+
+Students submit an organizer URL, eligibility note and fee through **Submit Opportunity**. The queue stores a generated description, source facts and provenance. New records stay pending. A repeated title and organization updates the last-seen timestamp without changing reviewer decisions. Use **Edit & approve** to correct a listing first, **Reject** to withdraw it, or **Dismiss expired** to clear expired candidates from the pending queue.

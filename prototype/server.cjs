@@ -5,6 +5,7 @@ const path = require('node:path');
 const BRAND_NAME = require('./brand.js');
 const files = {
   '/brand.js': ['brand.js', 'text/javascript'],
+  '/intake-ui.js': ['intake-ui.js', 'text/javascript'],
   '/data.js': ['data.js', 'text/javascript'],
   '/cloud-review.js': ['cloud-review.js', 'text/javascript'],
   '/': ['index.html', 'text/html'],
@@ -16,7 +17,7 @@ const files = {
 };
 
 const reviewPath = path.join(__dirname, '.demo-review-state.json');
-const port = Number(process.env.NEXTSTOP_PORT || 4173);
+const port = Number(process.env.NEXTSTOP_PORT || 4175);
 const origin = 'http://127.0.0.1:' + port;
 const accountRoutes = require('./accounts.cjs');
 const accounts = accountRoutes(origin);
@@ -167,7 +168,13 @@ async function handleReports(request,response) {
   } catch { return reply(500,{}); }
 }
 
+const intake = require('./ingestion/routes.cjs').intakeRoutes({
+  origin,isReviewer,cloud:cloudEnabled ? {url:process.env.SUPABASE_URL,key:process.env.SUPABASE_ANON_KEY} : null,
+});
 http.createServer((request, response) => {
+  if (request.url.startsWith('/api/intake/')) return intake(request,response).catch(() => {
+    if (!response.headersSent) response.writeHead(500,{'Content-Type':'application/json'}).end('{"error":"Intake service unavailable."}');
+  });
   if (request.url === '/config.js') {
     const config = {url:process.env.SUPABASE_URL || '',anonKey:process.env.SUPABASE_ANON_KEY || '',google:process.env.NEXTSTOP_GOOGLE_AUTH === 'true'};
     return response.writeHead(200,{'Content-Type':'text/javascript; charset=utf-8','Cache-Control':'no-store'})

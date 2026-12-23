@@ -8,7 +8,8 @@
   "scripts": {
     "start": "node --env-file-if-exists=.env prototype/server.cjs",
     "build": "node scripts/build.cjs",
-    "test": "node --test"
+    "test": "node --test",
+    "ingest": "node --env-file-if-exists=.env scripts/ingest.cjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.121.0"

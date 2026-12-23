@@ -10,6 +10,7 @@ const accountsPath = path.join(__dirname,'.demo-accounts.json');
 const sessions = new Map();
 const attempts = new Map();
 const hour = 60 * 60 * 1000;
+const intakeQueue = require('./ingestion/local-queue.cjs')();
 const allowedListings = new Set(['Internships','Hackathons','Scholarships','Certifications','Women in tech','Open source','Student benefits','AI tools','Learning resources','Global opportunities','Events','Startup programs']);
 const {sourceIds:officialIds,approvedReminderSources} = require('./official-sources.cjs');
 const allowedStatuses = new Set(['Interested','Preparing','Applied','Closed']);
@@ -99,7 +100,7 @@ function handleAccounts(origin) {
       if (route === '/api/account/tracking' && request.method === 'PUT') {
         if (!session) return reply(401);
         const {id,status} = await readBody(request);
-        if ((!allowedListings.has(id) && !officialIds.has(id)) || (status !== null && !allowedStatuses.has(status))) return reply(400);
+        if ((!allowedListings.has(id) && !officialIds.has(id) && !intakeQueue.publicRows().some(row => row.id === id) && !(status === null && intakeQueue.read().some(row => row.id === id))) || (status !== null && !allowedStatuses.has(status))) return reply(400);
         const accounts = loadAccounts();
         const account = accounts.get(session.name);
         if (status) account.tracking[id] = status;

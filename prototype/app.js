@@ -535,6 +535,10 @@ async function loadOfficialOpportunities() {
     const response = await nextstopData.request('/api/official-sources');
     if (!response.ok) throw new Error('Official sources unavailable');
     officialEntries = (await response.json()).filter(entry => entry.verifiedAt);
+    if (!nextstopData.cloud) {
+      const intake = await nextstopData.request('/api/intake/catalog');
+      if (intake.ok) officialEntries.push(...await intake.json());
+    }
     render();
   } catch {
     officialEntries = [];

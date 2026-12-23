@@ -107,11 +107,16 @@ article button {font-size:13px;margin-top:5px}
   .cover {aspect-ratio:3}
 }
 @media(prefers-reduced-motion:reduce) {html {scroll-behavior:auto}}
+.nav {flex-wrap:wrap}
+#community-dialog {width:min(480px,calc(100% - 26px));max-height:90vh;overflow:auto;border:1px solid var(--line);border-radius:16px;background:var(--surface);color:var(--ink);padding:20px}
+#community-dialog::backdrop {background:#15264e90}
+#community-form {display:grid;gap:9px} #community-form textarea {resize:vertical;min-height:44px;background:var(--surface);color:var(--ink);font:inherit;border:1px solid var(--line);border-radius:9px;padding:7px 9px}
+#community-zone,#community-status {margin:0}.community-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
 </style>
 <header class="nav">
   <a class="brand" href="#top"><span aria-hidden="true">✳</span> <b data-brand>NextStop</b></a>
   <a href="review.html">Demo review</a>
-  <button id="theme" type="button" aria-pressed="false">Dark mode</button>
+  <button id="community-open" type="button">Submit Opportunity</button><button id="theme" type="button" aria-pressed="false">Dark mode</button>
 </header>
 <main id="top">
 <section class="hero" aria-labelledby="hero-title">
@@ -150,4 +155,20 @@ article button {font-size:13px;margin-top:5px}
 
 <details><summary>Check eligibility with a sample profile</summary><div class="toolbar"><label>Degree<select id="degree"><option value="">Choose a degree</option><option>BTech</option><option>BSc</option><option>BA</option><option>BCom</option><option>Other</option></select></label><label>Academic year<select id="academic-year"><option value="">Choose a year</option><option value="1">First</option><option value="2">Second</option><option value="3">Third</option><option value="4">Fourth or later</option></select></label><label>Branch<select id="branch"><option value="">Choose a branch</option><option value="computing">Computing</option><option value="engineering">Other engineering</option><option value="science">Science</option><option value="humanities">Humanities or social sciences</option><option value="commerce">Commerce or business</option><option value="other">Other</option></select></label><label>CGPA out of 10<input id="cgpa" type="number" min="0" max="10" step="0.01"></label></div><p>These optional values stay on this page. Requirements are fictional.</p></details></aside><div class="workspace-body"><div class="toolbar"><label>Search<input id="query" type="search" placeholder="Try scholarships or Python"></label><label>Category<select id="category"><option value="">All categories</option></select></label><label>View<select id="view"><option value="cards">Cards</option><option value="list">List</option><option value="calendar">Calendar</option></select></label><label>Cost<select id="cost"><option value="">Any cost</option><option>Free</option><option>Varies</option></select></label></div>
 <label class="saved-filter"><span><input id="saved-only" type="checkbox"> Saved only</span></label><section id="deadline-reminders" aria-label="Upcoming saved deadlines"></section><p id="tracking-message" role="status"></p><section id="official-opportunities" aria-labelledby="official-title" hidden><h2 id="official-title">Verified opportunities</h2><div id="official-cards"></div></section><p id="count" role="status"></p><section id="results" aria-label="Opportunities"></section>
-</div></div></section></main><footer class="footer"><a href="#top">Back to top</a></footer><script src="brand.js"></script><script src="config.js"></script><script src="supabase.js"></script><script src="data.js"></script><script src="app.js"></script></html>
+</div></div></section></main><footer class="footer"><a href="#top">Back to top</a></footer><dialog id="community-dialog" aria-labelledby="community-title">
+<h2 id="community-title">Submit Opportunity</h2>
+<p>Share the organizer’s link and a short summary of the eligibility rules.</p>
+<form id="community-form">
+<label>Title<input name="title" maxlength="180" required></label>
+<label>Organization<input name="organization" maxlength="180" required></label>
+<label>Category<select name="category" required><option value="">Choose a category</option><option>Internships</option><option>Hackathons</option><option>Scholarships</option><option>Certifications</option><option>Women in tech</option><option>Open source</option><option>Student benefits</option><option>AI tools</option><option>Learning resources</option><option>Global opportunities</option><option>Events</option><option>Startup programs</option></select></label>
+<label>Official URL<input name="official_url" type="url" maxlength="2048" required></label>
+<label>Application link<input name="apply_url" type="url" maxlength="2048"></label>
+<label>Deadline<input name="deadline" type="datetime-local" required></label>
+<p id="community-zone"></p>
+<label class="saved-filter"><span><input name="evergreen" type="checkbox"> Evergreen</span></label>
+<label>Eligibility notes<textarea name="notes" maxlength="1500" rows="2"></textarea></label>
+<label>Fee<input name="fee_text" maxlength="180"></label>
+<div class="community-actions"><button id="community-cancel" type="button">Close</button><button type="submit">Submit for review</button></div>
+<p id="community-status" role="status"></p>
+</form></dialog><script src="brand.js"></script><script src="config.js"></script><script src="supabase.js"></script><script src="data.js"></script><script src="app.js"></script><script src="intake-ui.js"></script></html>
