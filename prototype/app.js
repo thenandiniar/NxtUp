@@ -318,7 +318,8 @@ if (nxtupData.cloud) {
 
 if (nxtupData.guest) {
   document.querySelector('#catalog-mode').textContent = 'Verified opportunities with official links. Saved items stay in this browser.';
-  for (const selector of ['#review-link','#community-open','#eligibility-panel','#cost-filter']) document.querySelector(selector).hidden = true;
+  for (const selector of ['#review-link','#community-open','#eligibility-panel','#cost-filter','.sidebar']) document.querySelector(selector).hidden = true;
+  document.querySelector('.workspace-grid').style.gridTemplateColumns = 'minmax(0,1fr)';
 }
 
 if (served && !nxtupData.guest) {
