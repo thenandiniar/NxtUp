@@ -85,6 +85,8 @@ In the repository, open Settings → Pages and set Source to **GitHub Actions**.
 
 ## 1-Click Deploy to Vercel
 
+This repository is linked to the `nxtup` project on Vercel. Pushes to `main` publish the production site, and other branches get preview deployments. The steps below cover a new project or connecting Supabase.
+
 **Quick start:** import the repository into Vercel and deploy with no environment variables. The site runs in guest mode with the verified catalog, search and browser-only saves. Accounts, submissions, review and email reminders stay off until Supabase is configured. To enable them, follow the steps below and redeploy.
 
 1. Link the hosted Supabase project and apply all migrations with `npx supabase db push`. Include the seed only on a database where you want the starter catalog.
