@@ -1,0 +1,41 @@
+{
+  "framework": null,
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist/public",
+  "rewrites": [
+    {
+      "source": "/config.js",
+      "destination": "/api/config"
+    },
+    {
+      "source": "/privacy",
+      "destination": "/privacy.html"
+    },
+    {
+      "source": "/terms",
+      "destination": "/terms.html"
+    },
+    {
+      "source": "/attribution",
+      "destination": "/attribution.html"
+    },
+    {
+      "source": "/takedown",
+      "destination": "/takedown.html"
+    }
+  ],
+  "functions": {
+    "api/notifications/cron.js": {
+      "maxDuration": 60
+    },
+    "api/intake/[action].js": {
+      "maxDuration": 60
+    }
+  },
+  "crons": [
+    {
+      "path": "/api/notifications/cron",
+      "schedule": "0 3 * * *"
+    }
+  ]
+}

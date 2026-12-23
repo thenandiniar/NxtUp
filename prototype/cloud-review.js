@@ -70,7 +70,7 @@ if (nextstopData.cloud) {
     for (const report of reports) {
       const card = document.createElement('article');
       const heading = document.createElement('h3');
-      heading.textContent = (report.opportunities?.title || 'Opportunity')+' · '+report.issue_type;
+      heading.textContent = (report.opportunities?.title || report.listing_reference || 'Opportunity')+' · '+report.issue_type;
       const description = document.createElement('p');
       description.textContent = report.description || report.status;
       card.append(heading,description);

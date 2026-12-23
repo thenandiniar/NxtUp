@@ -54,13 +54,8 @@ function intakeRoutes({origin,isReviewer,cloud,store = queue(),adapters = source
       return reply(200,rows);
     }
     if (!isWrite) return reply(404,{error:'Unknown intake route.'});
-    let body = '';
-    for await (const chunk of request) {
-      body += chunk.toString('utf8');
-      if (body.length > 12000) return reply(413,{error:'Submission is too large.'});
-    }
     let input;
-    try { input = JSON.parse(body || '{}'); }
+    try { input = await require('../legal.cjs').jsonBody(request); }
     catch { return reply(400,{error:'Invalid submission.'}); }
     if (route === '/api/intake/community' && method === 'POST') {
       const now = Date.now();

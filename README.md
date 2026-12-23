@@ -39,7 +39,7 @@ To enable Google OAuth, configure the provider in Supabase with a Google OAuth w
 | reports | Guest or student issues routed to reviewers |
 | reminder_outbox | Private pending reminders, deduplicated per user and deadline |
 
-The browser data module selects either Supabase or the local demo API. Postgres row-level security controls visibility and ownership. The signup trigger creates a student profile. Only a trusted database administrator can promote a role. Email reminders are queued locally in the database and need a delivery worker before launch.
+The browser data module selects either Supabase or the local demo API. Postgres row-level security controls visibility and ownership. The signup trigger creates a student profile. Only a trusted database administrator can promote a role. Email reminders are queued in Postgres and are delivered by the optional Resend worker described below.
 
 ## Reviewer guide
 
@@ -78,3 +78,17 @@ The reviewer workspace offers **Run Ingestion Now** and the equivalent `npm run 
 Set `NEXTSTOP_TRACKER_REPO` to choose another MIT or CC0-1.0 tracker and `NEXTSTOP_FUNDING_RSS_URL` for a permitted funding syndication feed. RSS publication dates and event end dates are never used as application deadlines. Fees appear only when supplied by a source or reviewer. Fellowships retain a source tag within the existing Scholarships category, and open-source mentorship uses Open source.
 
 Students submit an organizer URL, eligibility note and fee through **Submit Opportunity**. The queue stores a generated description, source facts and provenance. New records stay pending. A repeated title and organization updates the last-seen timestamp without changing reviewer decisions. Use **Edit & approve** to correct a listing first, **Reject** to withdraw it, or **Dismiss expired** to clear expired candidates from the pending queue.
+
+## 1-Click Deploy to Vercel
+
+1. Link the hosted Supabase project and apply all migrations with `npx supabase db push`. Include the seed only on a database where you want the starter catalog.
+2. [Import NextStop into Vercel](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fthenandiniar%2FNextStop). Select the repository root and the Other framework preset. The checked-in config runs `npm run build`, serves `dist/public`, and uses the root `api/` functions.
+3. Set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` (or their unprefixed aliases), plus the exact HTTPS `SITE_URL` for the deployed app. Configure the same site and redirect URL in Supabase Auth. Smoke-test sign-in with the project's configured Auth mail transport.
+4. To enable deadline emails, add the server-only `SUPABASE_SERVICE_ROLE_KEY`, `RESEND_API_KEY`, `RESEND_FROM_EMAIL`, `CRON_SECRET` (at least 16 characters), and `NEXTSTOP_UNSUBSCRIBE_SECRET` (at least 32 characters). The sender address must use a domain verified in Resend. Keep these values out of public variables and Git.
+5. Deploy or redeploy. Test a correction request and verify it appears in the authenticated reviewer workspace. Run a controlled reminder check with a consenting test account before enabling production delivery.
+
+The configured cron runs daily at 03:00 UTC. Vercel Hobby is for eligible personal noncommercial sites and its cron can run within the scheduled hour. A delayed job can miss a deadline, so reminders supplement the organizer's dates. The worker sends at most one reminder per saved opportunity and deadline. It uses the 24-hour template when the first eligible delivery is within 24 hours, otherwise the seven-day template. Applied, closed, expired, and opted-out records are excluded. The browser records the account's time zone when the reminder preference changes.
+
+The outbox reserves at most 100 delivery attempts per UTC day and claims 30 per job by default. `NEXTSTOP_EMAIL_BATCH_SIZE` can adjust the batch up to that cap. Resend's free allowance is shared with any other sending under the same account. Delivery failures are counted and are not automatically retried, including ambiguous provider timeouts. With no Resend key, the worker logs preview mode without claiming rows or sending email. The email-client one-click unsubscribe POST disables reminders immediately, while opening the footer link in a browser asks for confirmation to prevent link scanners from unsubscribing users.
+
+[Resend pricing](https://resend.com/pricing) · [Vercel Hobby](https://vercel.com/docs/plans/hobby) · [Vercel cron limits](https://vercel.com/docs/schedules/cron-jobs/usage-and-pricing)

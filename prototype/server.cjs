@@ -4,6 +4,12 @@ const path = require('node:path');
 
 const BRAND_NAME = require('./brand.js');
 const files = {
+  '/privacy': ['privacy.html','text/html'],
+  '/terms': ['terms.html','text/html'],
+  '/attribution': ['attribution.html','text/html'],
+  '/takedown': ['takedown.html','text/html'],
+  '/legal.css': ['legal.css','text/css'],
+  '/legal-form.js': ['legal-form.js','text/javascript'],
   '/brand.js': ['brand.js', 'text/javascript'],
   '/intake-ui.js': ['intake-ui.js', 'text/javascript'],
   '/data.js': ['data.js', 'text/javascript'],
@@ -17,11 +23,13 @@ const files = {
 };
 
 const reviewPath = path.join(__dirname, '.demo-review-state.json');
-const port = Number(process.env.NEXTSTOP_PORT || 4175);
+const {deployment,localOrigin} = require('./deployment.cjs');
+const config = deployment();
+const port = config.port;
 const origin = 'http://127.0.0.1:' + port;
 const accountRoutes = require('./accounts.cjs');
 const accounts = accountRoutes(origin);
-const cloudEnabled = Boolean(process.env.SUPABASE_URL && process.env.SUPABASE_ANON_KEY);
+const cloudEnabled = Boolean(config.cloud);
 if (!cloudEnabled) accountRoutes.startReminderJob();
 const {reviewerKey,isReviewer,reviewerSession} = require('./reviewer.cjs');
 if (!cloudEnabled) reviewerKey();
@@ -117,6 +125,7 @@ if (!cloudEnabled && process.env.NEXTSTOP_DEMO_DAILY === '1') {
 }
 
 const reportsPath = path.join(__dirname,'.demo-reports.json');
+const {legalRoute,types:legalTypes} = require('./legal.cjs');
 const reportReasons = new Set(['Incorrect details','Suspicious listing','Broken official link']);
 const reportCategories = new Set(['Internships','Hackathons','Scholarships','Certifications','Women in tech','Open source','Student benefits','AI tools','Learning resources','Global opportunities','Events','Startup programs']);
 
@@ -148,7 +157,10 @@ async function handleReports(request,response) {
   let report;
   try { report = JSON.parse(body); }
   catch { return reply(400,{}); }
-  if (!reportCategories.has(report?.id) || !reportReasons.has(report?.reason)) return reply(400,{});
+  const regularReport = reportCategories.has(report?.id) && reportReasons.has(report?.reason);
+  const legalResolution = request.method === 'PATCH' && legalTypes.has(report?.reason) &&
+    /^[a-f0-9-]{36}$/i.test(report?.id || '');
+  if (!regularReport && !legalResolution) return reply(400,{});
   try {
     const reports = loadReports();
     const duplicate = reports.find(item => item.id === report.id && item.reason === report.reason);
@@ -169,19 +181,26 @@ async function handleReports(request,response) {
 }
 
 const intake = require('./ingestion/routes.cjs').intakeRoutes({
-  origin,isReviewer,cloud:cloudEnabled ? {url:process.env.SUPABASE_URL,key:process.env.SUPABASE_ANON_KEY} : null,
+  origin,isReviewer,cloud:config.cloud,
 });
+const notifications = require('./notifications/routes.cjs');
 http.createServer((request, response) => {
+  const pathname = request.url.split('?')[0];
+  if (pathname === '/api/notifications/cron') return notifications.cron(config)(request,response);
+  if (pathname === '/api/notifications/unsubscribe') return notifications.unsubscribe(config)(request,response);
+  if (request.url === '/api/legal') return legalRoute({
+    origin:localOrigin(request,config),cloud:config.cloud,filename:reportsPath,
+  })(request,response);
   if (request.url.startsWith('/api/intake/')) return intake(request,response).catch(() => {
     if (!response.headersSent) response.writeHead(500,{'Content-Type':'application/json'}).end('{"error":"Intake service unavailable."}');
   });
   if (request.url === '/config.js') {
-    const config = {url:process.env.SUPABASE_URL || '',anonKey:process.env.SUPABASE_ANON_KEY || '',google:process.env.NEXTSTOP_GOOGLE_AUTH === 'true'};
+    const publicConfig = config.browser;
     return response.writeHead(200,{'Content-Type':'text/javascript; charset=utf-8','Cache-Control':'no-store'})
-      .end('globalThis.NextStopConfig = '+JSON.stringify(config)+';');
+      .end('globalThis.NextStopConfig = '+JSON.stringify(publicConfig)+';');
   }
   if (request.url === '/supabase.js') {
-    if (!process.env.SUPABASE_URL) return response.writeHead(200,{'Content-Type':'text/javascript'}).end();
+    if (!config.cloud) return response.writeHead(200,{'Content-Type':'text/javascript'}).end();
     const location = path.join(__dirname,'../node_modules/@supabase/supabase-js/dist/umd/supabase.js');
     return fs.readFile(location,(error,bytes) => {
       if (error) return response.writeHead(503).end();

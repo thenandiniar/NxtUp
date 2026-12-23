@@ -59,6 +59,7 @@ const officialSection = document.querySelector('#official-opportunities');
 const officialCards = document.querySelector('#official-cards');
 const officialDate = new Intl.DateTimeFormat('en-IN',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Kolkata'});
 
+const directoryNotice = "NextStop is an independent discovery directory. We aggregate factual program details and link directly to official sources. We are not affiliated with program organizers unless explicitly noted. Always verify deadlines and eligibility on official portals.";
 const query = document.querySelector('#query');
 const category = document.querySelector('#category');
 const view = document.querySelector('#view');
@@ -231,7 +232,7 @@ async function updateOutbox(enabled) {
       outbox.append(row);
     }
     outboxStatus.textContent = state.outbox.length
-      ? state.outbox.length + ' prepared demo reminders.'
+      ? state.outbox.length + (nextstopData.cloud ? ' pending reminders.' : ' prepared demo reminders.')
       : 'No prepared reminders.';
   } catch {
     if (current === reminderRequest) outboxStatus.textContent = 'Could not load reminder settings.';
@@ -276,6 +277,8 @@ function localTrackingSources() {
 if (nextstopData.cloud) {
   document.querySelector('#catalog-mode').textContent = 'Verified opportunities with official links.';
   document.querySelector('#account-heading').textContent = 'Student account';
+  document.querySelector('#reminders-label').textContent = 'Email me about saved deadlines';
+  document.querySelector('#reminders-description').textContent = 'Receive one email per eligible saved deadline when delivery is enabled. Change this preference at any time.';
   accountForm.hidden = true;
   cloudAuth.hidden = false;
   googleAuth.hidden = !nextstopData.google;
@@ -415,7 +418,7 @@ function render() {
     const date = dateFormat.format(item.deadline);
     const details = '<small>' + item.category + ' · ' + (item.reviewed ? 'Demo approved in review' : 'Demo') + '</small><h2>' + item.title + '</h2><p>' + item.description + '</p><p>' + item.cost + ' · Sample deadline ' + date + '</p>';
     return '<article>' + cover + (view.value === 'calendar' ? '<strong>' + date + '</strong>' : '') + details +
-      '<details><summary>Source details</summary><p>Program website · ' + item.source + '</p><a href="' + item.url + '">Visit official website</a></details>' + eligibilityDetails(item.category) + trackingControls(item) + '<details><summary>Report a listing issue</summary><form data-report="' + item.id + '"><label>Reason<select required name="reason"><option value="">Choose a reason</option><option>Incorrect details</option><option>Suspicious listing</option><option>Broken official link</option></select></label><button type="submit">Submit demo report</button></form></details></article>';
+      '<details><summary>Source details</summary><p>' + directoryNotice + '</p><p>Program website · ' + item.source + '</p><a href="' + item.url + '">Visit official website</a></details>' + eligibilityDetails(item.category) + trackingControls(item) + '<details><summary>Report a listing issue</summary><form data-report="' + item.id + '"><label>Reason<select required name="reason"><option value="">Choose a reason</option><option>Incorrect details</option><option>Suspicious listing</option><option>Broken official link</option></select></label><button type="submit">Submit demo report</button></form></details></article>';
   }).join('');
 }
 
@@ -522,7 +525,13 @@ function renderOfficialOpportunities() {
       calendar.textContent = 'Download deadline';
       controls.append(' ',calendar);
     }
-    card.append(controls);
+    const sourceNotice = document.createElement('details');
+    const sourceSummary = document.createElement('summary');
+    sourceSummary.textContent = 'Directory disclaimer';
+    const sourceText = document.createElement('p');
+    sourceText.textContent = directoryNotice;
+    sourceNotice.append(sourceSummary,sourceText);
+    card.append(sourceNotice,controls);
     if (nextstopData.cloud) card.append(buildOfficialReport(entry));
     officialCards.append(card);
   }

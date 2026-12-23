@@ -188,7 +188,7 @@ async function showReports() {
     reports.replaceChildren();
     for (const entry of entries) {
       const item = document.createElement('li');
-      item.textContent = entry.id + ' · ' + entry.reason + ' · ' + entry.count +
+      item.textContent = (entry.listing_reference || entry.id) + ' · ' + entry.reason + '' + (entry.description ? ' · ' + entry.description : '') + ' · ' + entry.count +
                 (entry.count === 1 ? ' report' : ' reports') + (entry.resolvedAt ? ' · Resolved' : ' · Open');
       if (!entry.resolvedAt) {
         const resolve = document.createElement('button');

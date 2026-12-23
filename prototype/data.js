@@ -56,7 +56,7 @@
     if (route === '/api/account/reminders') {
       const identity = await user();
       if (!identity) return respond({},401);
-      if (method === 'PUT') await result(client.from('profiles').update({reminders_enabled:input.enabled}).eq('id',identity.id));
+      if (method === 'PUT') await result(client.from('profiles').update({reminders_enabled:input.enabled,time_zone:Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Kolkata'}).eq('id',identity.id));
       const profile = await result(client.from('profiles').select('reminders_enabled').eq('id',identity.id).single());
       if (profile.reminders_enabled) await result(client.rpc('prepare_reminders'));
       const rows = await result(client.from('reminder_outbox').select('send_at,status,opportunities(title,deadline,official_url)')
@@ -74,7 +74,7 @@
 
   async function request(route,options = {}) {
     if (!client) return fetch(route,options);
-    if (route.startsWith('/api/intake/')) {
+    if (route.startsWith('/api/intake/') || route === '/api/legal') {
       const {session} = await result(client.auth.getSession());
       return fetch(route,{...options,headers:{...options.headers,...(session ? {Authorization:'Bearer '+session.access_token} : {})}});
     }
@@ -113,7 +113,7 @@
     importLocal,
     updateOpportunity:(id,values) => result(client.from('opportunities').update(values).eq('id',id).select('id').single()),
     reviewRows:() => result(client.from('opportunities').select('*').order('updated_at',{ascending:false})),
-    reports:() => result(client.from('reports').select('id,issue_type,description,status,opportunities(title)').order('created_at',{ascending:false})),
+    reports:() => result(client.from('reports').select('id,issue_type,description,listing_reference,status,opportunities(title)').order('created_at',{ascending:false})),
     resolveReport:async id => {
       const identity = await user();
       return result(client.from('reports').update({status:'resolved',resolved_by:identity.id}).eq('id',id).select('id').single());

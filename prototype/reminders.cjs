@@ -12,7 +12,7 @@ function refreshOutbox(account, approved = [], now = new Date(), official = []) 
   const nextWeek = indiaDate.format(new Date(now.getTime()+7*day));
   const sent = new Set(messages.map(message => message.key));
   for (const [id,status] of Object.entries(account.tracking)) {
-    if (status === 'Closed') continue;
+    if (status === 'Closed' || status === 'Applied') continue;
     const real = official.find(source => source.id === id);
     if (!real && !categories.includes(id)) continue;
     const index = categories.indexOf(id);
