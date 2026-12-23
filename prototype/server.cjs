@@ -10,6 +10,9 @@ const files = {
   '/takedown': ['takedown.html','text/html'],
   '/legal.css': ['legal.css','text/css'],
   '/legal-form.js': ['legal-form.js','text/javascript'],
+  '/storage-migration.js': ['storage-migration.js','text/javascript'],
+  '/icon.svg': ['icon.svg','image/svg+xml'],
+  '/manifest.json': ['manifest.json','application/manifest+json'],
   '/brand.js': ['brand.js', 'text/javascript'],
   '/intake-ui.js': ['intake-ui.js', 'text/javascript'],
   '/data.js': ['data.js', 'text/javascript'],
@@ -118,7 +121,7 @@ function runDailyDemo(now = Date.now()) {
   fs.renameSync(reviewPath + '.tmp',reviewPath);
 }
 
-if (!cloudEnabled && process.env.NEXTSTOP_DEMO_DAILY === '1') {
+if (!cloudEnabled && process.env.NXTUP_DEMO_DAILY === '1') {
   const run = () => { try { runDailyDemo(); } catch (error) { console.error('Demo import failed:',error.message); } };
   run();
   setInterval(run,60000).unref();
@@ -197,7 +200,7 @@ http.createServer((request, response) => {
   if (request.url === '/config.js') {
     const publicConfig = config.browser;
     return response.writeHead(200,{'Content-Type':'text/javascript; charset=utf-8','Cache-Control':'no-store'})
-      .end('globalThis.NextStopConfig = '+JSON.stringify(publicConfig)+';');
+      .end('globalThis.NxtUpConfig = '+JSON.stringify(publicConfig)+';');
   }
   if (request.url === '/supabase.js') {
     if (!config.cloud) return response.writeHead(200,{'Content-Type':'text/javascript'}).end();

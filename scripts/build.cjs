@@ -6,7 +6,7 @@ const source = path.join(root,'prototype');
 const target = path.join(root,'dist','prototype');
 const files = [
   'accounts.cjs','app.js','brand.js','cloud-review.js','curated-sources.json','data.js','demo-feeds.js',
-  'index.html','intake-ui.js','deployment.cjs','legal.cjs','legal.css','legal-form.js','privacy.html','terms.html','attribution.html','takedown.html','official-sources.cjs','reminders.cjs','review.html','review.js','reviewer.cjs','server.cjs',
+  'index.html','icon.svg','manifest.json','intake-ui.js','deployment.cjs','legal.cjs','legal.css','legal-form.js','privacy.html','terms.html','attribution.html','takedown.html','official-sources.cjs','reminders.cjs','review.html','review.js','reviewer.cjs','server.cjs','storage-migration.js',
 ];
 for (const folder of ['ingestion','notifications']) {
   files.push(...fs.readdirSync(path.join(source,folder)).map(name=>path.join(folder,name)));
@@ -23,8 +23,8 @@ for (const name of files) fs.copyFileSync(path.join(source,name),path.join(targe
 for (const name of ['package.json','package-lock.json','.env.example']) fs.copyFileSync(path.join(root,name),path.join(root,'dist',name));
 const publicDir = path.join(root,'dist','public');
 fs.mkdirSync(publicDir,{recursive:true});
-for (const name of files.filter(name=>/^[^/\\]+\.(?:html|css|js)$/.test(name))) {
+for (const name of files.filter(name=>name !== 'curated-sources.json' && /^[^/\\]+\.(?:html|css|js|svg|json)$/.test(name))) {
   fs.copyFileSync(path.join(source,name),path.join(publicDir,name));
 }
 fs.copyFileSync(path.join(root,'node_modules','@supabase','supabase-js','dist','umd','supabase.js'),path.join(publicDir,'supabase.js'));
-console.log('Built NextStop local server in dist/ and Vercel assets in dist/public/.');
+console.log('Built NxtUp local server in dist/ and Vercel assets in dist/public/.');

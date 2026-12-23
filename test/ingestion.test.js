@@ -15,7 +15,7 @@ const origin = 'http://127.0.0.1:4175';
 const raw = {title:'Student Build Day',organization:'Example University',category:'Hackathons',official_url:'https://example.test/build-day',is_evergreen:true};
 
 function fixture(t) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(),'nextstop-ingestion-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(),'nxtup-ingestion-'));
   t.after(()=>{fs.unlinkSync(path.join(dir,'queue.json'));fs.rmdirSync(dir)});
   const file = path.join(dir,'queue.json');
   fs.writeFileSync(file,'[]');

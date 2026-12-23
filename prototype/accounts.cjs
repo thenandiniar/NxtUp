@@ -68,7 +68,7 @@ function handleAccounts(origin) {
     const reply = (status,body = {}) => response.writeHead(status,{'Content-Type':'application/json','Cache-Control':'no-store'}).end(JSON.stringify(body));
     if (request.method !== 'GET' && (request.headers.origin !== origin ||
         request.headers['content-type'] !== 'application/json')) return reply(403);
-    const token = request.headers.cookie?.match(/(?:^|;\s*)nextstop_session=([a-f0-9]{64})(?:;|$)/)?.[1];
+    const token = request.headers.cookie?.match(/(?:^|;\s*)nxtup_session=([a-f0-9]{64})(?:;|$)/)?.[1];
     const now = Date.now();
     for (const [key,session] of sessions) if (session.expires <= now) sessions.delete(key);
     const session = sessions.get(token);
@@ -80,7 +80,7 @@ function handleAccounts(origin) {
       }
       if (route === '/api/account/logout' && request.method === 'POST') {
         sessions.delete(token);
-        response.setHeader('Set-Cookie','nextstop_session=; Path=/; HttpOnly; SameSite=Strict; Max-Age=0');
+        response.setHeader('Set-Cookie','nxtup_session=; Path=/; HttpOnly; SameSite=Strict; Max-Age=0');
         return reply(200);
       }
       if (route === '/api/account/reminders' && ['GET','PUT'].includes(request.method)) {
@@ -125,13 +125,13 @@ function handleAccounts(origin) {
         saveAccounts(accounts);
       } else {
         const account = loadAccounts().get(name);
-        const hash = await derive(password,account?.salt || 'nextstop-local-login',64);
+        const hash = await derive(password,account?.salt || 'nxtup-local-login',64);
         if (!account || !timingSafeEqual(hash,Buffer.from(account.hash,'hex'))) return reply(401);
       }
       sessions.delete(token);
       const newToken = randomBytes(32).toString('hex');
       sessions.set(newToken,{name,expires:now+hour*8});
-      response.setHeader('Set-Cookie','nextstop_session=' + newToken + '; Path=/; HttpOnly; SameSite=Strict; Max-Age=28800');
+      response.setHeader('Set-Cookie','nxtup_session=' + newToken + '; Path=/; HttpOnly; SameSite=Strict; Max-Age=28800');
       return reply(200,{name,tracking:loadAccounts().get(name).tracking});
     } catch (error) {
       return reply(error instanceof SyntaxError || error instanceof RangeError || error instanceof TypeError ? 400 : 500);

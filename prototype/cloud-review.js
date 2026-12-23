@@ -1,4 +1,4 @@
-if (nextstopData.cloud) {
+if (nxtupData.cloud) {
   const tools = document.querySelector('#cloud-review');
   const state = document.querySelector('#reviewer-status');
   const rows = document.querySelector('#cloud-opportunities');
@@ -28,7 +28,7 @@ if (nextstopData.cloud) {
   }
 
   async function refreshCloudReview() {
-    const [opportunities,reports] = await Promise.all([nextstopData.reviewRows(),nextstopData.reports()]);
+    const [opportunities,reports] = await Promise.all([nxtupData.reviewRows(),nxtupData.reports()]);
     rows.replaceChildren();
     inbox.replaceChildren();
     for (const entry of opportunities) {
@@ -51,7 +51,7 @@ if (nextstopData.cloud) {
         event.preventDefault();
         save.disabled = true;
         try {
-          await nextstopData.updateOpportunity(entry.id,{fee_text:fee.value.trim() || null});
+          await nxtupData.updateOpportunity(entry.id,{fee_text:fee.value.trim() || null});
           state.textContent = 'Fee information saved.';
           await refreshCloudReview();
         } catch { state.textContent = 'The fee change could not be saved.'; }
@@ -59,7 +59,7 @@ if (nextstopData.cloud) {
       });
       const approved = entry.status === 'approved';
       const toggle = action(approved ? 'Withdraw' : 'Approve',async () => {
-        await nextstopData.updateOpportunity(entry.id,{status:approved ? 'withdrawn' : 'approved'});
+        await nxtupData.updateOpportunity(entry.id,{status:approved ? 'withdrawn' : 'approved'});
         state.textContent = approved ? 'Opportunity withdrawn.' : 'Opportunity approved.';
         await refreshCloudReview();
       });
@@ -75,7 +75,7 @@ if (nextstopData.cloud) {
       description.textContent = report.description || report.status;
       card.append(heading,description);
       if (report.status === 'open') card.append(action('Resolve report',async () => {
-        await nextstopData.resolveReport(report.id);
+        await nxtupData.resolveReport(report.id);
         state.textContent = 'Report resolved.';
         await refreshCloudReview();
       }));
@@ -91,7 +91,7 @@ if (nextstopData.cloud) {
     try {
       const input = JSON.parse(importForm.elements.entries.value);
       if (!Array.isArray(input)) throw new Error('Expected array');
-      const counts = await nextstopData.importOpportunities(input);
+      const counts = await nxtupData.importOpportunities(input);
       state.textContent = counts.queued+' queued, '+counts.duplicates+' unchanged, '+counts.expired+' expired.';
       await refreshCloudReview();
     } catch { state.textContent = 'Import rejected. Check the JSON format and required opportunity fields.'; }
@@ -99,7 +99,7 @@ if (nextstopData.cloud) {
   });
 
   (async () => {
-    const response = await nextstopData.request('/api/reviewer');
+    const response = await nxtupData.request('/api/reviewer');
     if (!response.ok || !(await response.json()).active) {
       state.textContent = 'Sign in on Discovery with a reviewer or admin account to access review.';
       return;

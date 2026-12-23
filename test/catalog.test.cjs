@@ -6,11 +6,11 @@ const brand = require('../prototype/brand.js');
 const catalog = require('../prototype/curated-sources.json');
 const seed = fs.readFileSync(path.join(__dirname,'../supabase/seed.sql'),'utf8');
 
-test('NextStop appears in the UI and local configuration',() => {
-  assert.equal(brand,'NextStop');
+test('NxtUp appears in the UI and local configuration',() => {
+  assert.equal(brand,'NxtUp');
   for (const name of ['index.html','review.html','server.cjs']) {
     const source = fs.readFileSync(path.join(__dirname,'../prototype',name),'utf8');
-    assert.match(source,/NextStop|BRAND_NAME/);
+    assert.match(source,/NxtUp|BRAND_NAME/);
     assert.doesNotMatch(source,new RegExp([65,118,115,97,114].map(code=>String.fromCharCode(code)).join(''),'i'));
   }
 });

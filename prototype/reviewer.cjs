@@ -18,7 +18,7 @@ function reviewerKey() {
 }
 
 function tokenFor(request) {
-  return request.headers.cookie?.match(/(?:^|;\s*)nextstop_reviewer=([a-f0-9]{64})(?:;|$)/)?.[1];
+  return request.headers.cookie?.match(/(?:^|;\s*)nxtup_reviewer=([a-f0-9]{64})(?:;|$)/)?.[1];
 }
 
 function isReviewer(request) {
@@ -37,7 +37,7 @@ async function reviewerSession(request,response,origin) {
   if (request.headers.origin !== origin || request.headers['content-type'] !== 'application/json') return reply(403);
   if (request.method === 'DELETE') {
     sessions.delete(tokenFor(request));
-    response.setHeader('Set-Cookie','nextstop_reviewer=; Path=/; HttpOnly; SameSite=Strict; Max-Age=0');
+    response.setHeader('Set-Cookie','nxtup_reviewer=; Path=/; HttpOnly; SameSite=Strict; Max-Age=0');
     return reply(200);
   }
   if (request.method !== 'POST') return reply(405);
@@ -60,7 +60,7 @@ async function reviewerSession(request,response,origin) {
   sessions.delete(tokenFor(request));
   const token = randomBytes(32).toString('hex');
   sessions.set(token,now+lifetime);
-  response.setHeader('Set-Cookie','nextstop_reviewer='+token+'; Path=/; HttpOnly; SameSite=Strict; Max-Age=28800');
+  response.setHeader('Set-Cookie','nxtup_reviewer='+token+'; Path=/; HttpOnly; SameSite=Strict; Max-Age=28800');
   return reply(200,{active:true});
 }
 

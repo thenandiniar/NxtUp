@@ -39,7 +39,7 @@ function legalRoute({origin,cloud,filename,fetchImpl = fetch}) {
     }).end(JSON.stringify(body));
     if (request.method !== 'POST') return reply(405,{error:'Use the request form.'});
     if (request.headers.origin !== origin || request.headers['content-type']?.split(';')[0] !== 'application/json')
-      return reply(403,{error:'Use the same-origin NextStop request form.'});
+      return reply(403,{error:'Use the same-origin NxtUp request form.'});
     let input;
     try { input = validateRequest(await jsonBody(request)); }
     catch (error) { return reply(400,{error:error.message}); }

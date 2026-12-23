@@ -1,6 +1,15 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%233457e8%27/%3E%3Cpath d=%27M9 23V9l14 14V9%27 fill=%27none%27 stroke=%27white%27 stroke-width=%273%27/%3E%3C/svg%3E"><title>NextStop · Student Opportunity Tracker</title>
+<link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="manifest" href="/manifest.json"><title>NxtUp · Student Opportunity Tracker</title>
+<meta name="description" content="NxtUp helps students discover opportunities, check eligibility, and track applications.">
+<meta name="theme-color" content="#3457e8">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="NxtUp">
+<meta property="og:title" content="NxtUp · Student Opportunity Tracker">
+<meta property="og:description" content="Discover student opportunities, check eligibility, and track applications.">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="NxtUp · Student Opportunity Tracker">
+<meta name="twitter:description" content="Discover student opportunities, check eligibility, and track applications.">
 <style>
 :root {
   color-scheme: light;
@@ -40,7 +49,7 @@ main {max-width:1110px;margin:auto;padding:0 18px}
 .hero h1 {font-size:clamp(2.65rem,7.3vw,6.4rem);letter-spacing:-.075em;line-height:.94;font-weight:900;margin:0}
 .hero h1 span {display:block;color:var(--accent)}
 .hero p {max-width:535px;font-size:17px;margin:22px auto 18px}
-.burst {position:absolute;top:50px;right:8%;width:clamp(36px,7vw,88px);color:var(--accent);pointer-events:none}
+.burst {position:absolute;top:30px;right:-1%;width:clamp(36px,7vw,88px);color:var(--accent);pointer-events:none}
 .primary {display:inline-flex;gap:10px;align-items:center;min-height:46px;background:#3457e8;color:white;text-decoration:none;padding:10px 17px;border-radius:10px;font-weight:700}
 .primary:hover {background:#2949cf}
 .workspace {border:1px solid var(--line);border-radius:21px;background:var(--surface);box-shadow:var(--shadow);scroll-margin:18px}
@@ -91,7 +100,8 @@ article button {font-size:13px;margin-top:5px}
   .workspace-grid {grid-template-columns:174px minmax(0,1fr)}
 }
 @media(max-width:680px) {
-  .nav {margin:12px 13px 0;padding:5px 9px;gap:6px}
+  .nav {margin:12px 13px 0;padding:5px 9px;gap:4px 8px;display:grid;grid-template-columns:1fr 1fr}
+  .nav > :nth-child(even) {justify-self:end}
   .nav a,.nav button {font-size:13px}
   .nav .brand {font-size:20px}
   main {padding:0 13px}
@@ -114,13 +124,13 @@ article button {font-size:13px;margin-top:5px}
 #community-zone,#community-status {margin:0}.community-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
 </style>
 <header class="nav">
-  <a class="brand" href="#top"><span aria-hidden="true">✳</span> <b data-brand>NextStop</b></a>
+  <a class="brand" href="#top"><span aria-hidden="true">✳</span> <b data-brand>NxtUp</b></a>
   <a href="review.html">Demo review</a>
   <button id="community-open" type="button">Submit Opportunity</button><button id="theme" type="button" aria-pressed="false">Dark mode</button>
 </header>
 <main id="top">
 <section class="hero" aria-labelledby="hero-title">
-  <h1 id="hero-title">Find your next <span>opportunity.</span></h1>
+  <h1 id="hero-title">Find opportunities <span>with NxtUp.</span></h1>
   <svg class="burst" viewBox="0 0 100 106" aria-hidden="true"><path fill="currentColor" d="M55 1 60 35 84 14 75 42 99 40 78 57 93 78 64 73 57 105 46 75 21 92 32 65 1 59 32 49 15 24 43 37Z"/></svg>
   <p>Explore internships, scholarships, hackathons, and more for college students across India. Check eligibility and track what you apply for.</p>
   <a class="primary" href="#discovery" data-discovery>Explore opportunities <span aria-hidden="true">↗</span></a>
@@ -155,8 +165,8 @@ article button {font-size:13px;margin-top:5px}
 
 <details><summary>Check eligibility with a sample profile</summary><div class="toolbar"><label>Degree<select id="degree"><option value="">Choose a degree</option><option>BTech</option><option>BSc</option><option>BA</option><option>BCom</option><option>Other</option></select></label><label>Academic year<select id="academic-year"><option value="">Choose a year</option><option value="1">First</option><option value="2">Second</option><option value="3">Third</option><option value="4">Fourth or later</option></select></label><label>Branch<select id="branch"><option value="">Choose a branch</option><option value="computing">Computing</option><option value="engineering">Other engineering</option><option value="science">Science</option><option value="humanities">Humanities or social sciences</option><option value="commerce">Commerce or business</option><option value="other">Other</option></select></label><label>CGPA out of 10<input id="cgpa" type="number" min="0" max="10" step="0.01"></label></div><p>These optional values stay on this page. Requirements are fictional.</p></details></aside><div class="workspace-body"><div class="toolbar"><label>Search<input id="query" type="search" placeholder="Try scholarships or Python"></label><label>Category<select id="category"><option value="">All categories</option></select></label><label>View<select id="view"><option value="cards">Cards</option><option value="list">List</option><option value="calendar">Calendar</option></select></label><label>Cost<select id="cost"><option value="">Any cost</option><option>Free</option><option>Varies</option></select></label></div>
 <label class="saved-filter"><span><input id="saved-only" type="checkbox"> Saved only</span></label><section id="deadline-reminders" aria-label="Upcoming saved deadlines"></section><p id="tracking-message" role="status"></p><section id="official-opportunities" aria-labelledby="official-title" hidden><h2 id="official-title">Verified opportunities</h2><div id="official-cards"></div></section><p id="count" role="status"></p><section id="results" aria-label="Opportunities"></section>
-</div></div></section></main><footer class="footer"><p>NextStop is an independent discovery directory. We aggregate factual program details and link directly to official sources. We are not affiliated with program organizers unless explicitly noted. Always verify deadlines and eligibility on official portals.</p><nav aria-label="Legal pages"><a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="/attribution">Attribution</a> · <a href="/takedown">Corrections and removal</a></nav><a href="#top">Back to top</a></footer><dialog id="community-dialog" aria-labelledby="community-title">
-<h2 id="community-title">Submit Opportunity</h2>
+</div></div></section></main><footer class="footer"><p>NxtUp is an independent discovery directory. We aggregate factual program details and link directly to official sources. We are not affiliated with program organizers unless explicitly noted. Always verify deadlines and eligibility on official portals.</p><nav aria-label="Legal pages"><a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="/attribution">Attribution</a> · <a href="/takedown">Corrections and removal</a></nav><a href="#top">Back to top</a><small>© NxtUp</small></footer><dialog id="community-dialog" aria-labelledby="community-title">
+<h2 id="community-title">Submit an opportunity to NxtUp</h2>
 <p>Share the organizer’s link and a short summary of the eligibility rules.</p>
 <form id="community-form">
 <label>Title<input name="title" maxlength="180" required></label>
@@ -171,4 +181,4 @@ article button {font-size:13px;margin-top:5px}
 <label>Fee<input name="fee_text" maxlength="180"></label>
 <div class="community-actions"><button id="community-cancel" type="button">Close</button><button type="submit">Submit for review</button></div>
 <p id="community-status" role="status"></p>
-</form></dialog><script src="brand.js"></script><script src="config.js"></script><script src="supabase.js"></script><script src="data.js"></script><script src="app.js"></script><script src="intake-ui.js"></script></html>
+</form></dialog><script src="brand.js"></script><script src="storage-migration.js"></script><script src="config.js"></script><script src="supabase.js"></script><script src="data.js"></script><script src="app.js"></script><script src="intake-ui.js"></script></html>

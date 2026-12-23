@@ -1,0 +1,18 @@
+{
+  "id": "/",
+  "name": "NxtUp",
+  "short_name": "NxtUp",
+  "description": "Find student opportunities, check eligibility, and track applications.",
+  "start_url": "/",
+  "display": "standalone",
+  "theme_color": "#3457e8",
+  "background_color": "#ffffff",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

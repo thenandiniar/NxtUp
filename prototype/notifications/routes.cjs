@@ -37,8 +37,8 @@ function cron(config,env = process.env,dependencies = {}) {
     try {
       const transport = dependencies.transport || sender(env);
       const store = dependencies.store || (transport.mode === 'resend' ? database(config,env) : null);
-      const limit = Math.min(100,Math.max(1,parseInt(env.NEXTSTOP_EMAIL_BATCH_SIZE,10) || 30));
-      const result = await deliver({store,transport,secret:env.NEXTSTOP_UNSUBSCRIBE_SECRET,siteUrl:config.siteUrl,
+      const limit = Math.min(100,Math.max(1,parseInt(env.NXTUP_EMAIL_BATCH_SIZE,10) || 30));
+      const result = await deliver({store,transport,secret:env.NXTUP_UNSUBSCRIBE_SECRET,siteUrl:config.siteUrl,
         limit,pacing:dependencies.pacing || (()=>new Promise(resolve=>setTimeout(resolve,550)))});
       return reply(200,result);
     } catch { return reply(503,{error:'Reminder delivery could not start. Check server configuration.'}); }
@@ -50,10 +50,10 @@ function unsubscribe(config,env = process.env,dependencies = {}) {
     const reply = (code,title,body) => response.writeHead(code,{
       'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','Referrer-Policy':'no-referrer',
       'Content-Security-Policy':"default-src 'none'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
-    }).end('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+title+' · NextStop</title><main><h1>'+title+'</h1>'+body+'</main></html>');
+    }).end('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+title+' · NxtUp</title><main><h1>'+title+'</h1>'+body+'</main></html>');
     const token = new URL(request.url,config.siteUrl).searchParams.get('token');
-    const account = tokenOwner(token,env.NEXTSTOP_UNSUBSCRIBE_SECRET);
-    if (!account) return reply(400,'Invalid unsubscribe link','<p>Manage deadline reminders in your NextStop account.</p>');
+    const account = tokenOwner(token,env.NXTUP_UNSUBSCRIBE_SECRET);
+    if (!account) return reply(400,'Invalid unsubscribe link','<p>Manage deadline reminders in your NxtUp account.</p>');
     if (request.method === 'GET') {
       return reply(200,'Turn off deadline reminders','<form method="post"><button name="List-Unsubscribe" value="One-Click">Unsubscribe</button></form>');
     }
@@ -61,7 +61,7 @@ function unsubscribe(config,env = process.env,dependencies = {}) {
     try {
       const store = dependencies.store || database(config,env);
       await store.unsubscribe(account);
-      return reply(200,'Unsubscribed','<p>Your NextStop deadline reminders are turned off.</p>');
+      return reply(200,'Unsubscribed','<p>Your NxtUp deadline reminders are turned off.</p>');
     } catch { return reply(503,'Could not unsubscribe','<p>Try again or use the reminder switch in your account.</p>'); }
   };
 }

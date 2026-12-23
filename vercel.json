@@ -37,5 +37,17 @@
       "path": "/api/notifications/cron",
       "schedule": "0 3 * * *"
     }
+  ],
+  "name": "nxtup",
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-App-Brand",
+          "value": "NxtUp"
+        }
+      ]
+    }
   ]
 }

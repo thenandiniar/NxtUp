@@ -1,5 +1,5 @@
 ((scope) => {
-  const BRAND_NAME = 'NextStop';
+  const BRAND_NAME = 'NxtUp';
   if (typeof module !== 'undefined') module.exports = BRAND_NAME;
   else {
     scope.BRAND_NAME = BRAND_NAME;

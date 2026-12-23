@@ -8,7 +8,7 @@ const {legalRoute} = require('../prototype/legal.cjs');
 const {emailFor,sender,deliver,sign,tokenOwner} = require('../prototype/notifications/email-service.cjs');
 const {unsubscribe,cron} = require('../prototype/notifications/routes.cjs');
 
-const siteUrl = 'https://nextstop.example';
+const siteUrl = 'https://nxtup.example';
 const secret = 'fixture-secret-not-for-production-00000000';
 const user = '11111111-1111-4111-8111-111111111111';
 const now = Date.parse('2027-01-01T00:00:00Z');
@@ -27,7 +27,7 @@ test('legal pages are linked, built as routes, and show the exact directory noti
   const read = file=>fs.readFileSync(path.join(__dirname,'..',file),'utf8');
   const app = read('prototype/index.html');
   const config = JSON.parse(read('vercel.json'));
-  const notice = 'NextStop is an independent discovery directory. We aggregate factual program details and link directly to official sources. We are not affiliated with program organizers unless explicitly noted. Always verify deadlines and eligibility on official portals.';
+  const notice = 'NxtUp is an independent discovery directory. We aggregate factual program details and link directly to official sources. We are not affiliated with program organizers unless explicitly noted. Always verify deadlines and eligibility on official portals.';
   for (const page of ['privacy','terms','attribution','takedown']) {
     assert.ok(config.rewrites.some(route=>route.source==='/'+page));
     assert.ok(app.includes('href="/'+page+'"'));
@@ -39,7 +39,7 @@ test('legal pages are linked, built as routes, and show the exact directory noti
 });
 
 test('takedown and correction enter the existing reviewer reports store',async t=>{
-  const directory = fs.mkdtempSync(path.join(os.tmpdir(),'nextstop-legal-'));
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(),'nxtup-legal-'));
   const file = path.join(directory,'reports.json');
   t.after(()=>{if(fs.existsSync(file))fs.unlinkSync(file);fs.rmdirSync(directory)});
   const handler = legalRoute({origin:siteUrl,filename:file});
@@ -61,7 +61,7 @@ test('HTML and text include the official URL, local deadline, safe content, and 
   assert.match(first.html,/https:\/\/example.test\/apply/);
   assert.match(first.text,/5:30\s*pm \(Asia\/Kolkata\)/i);
   assert.equal(first.headers['List-Unsubscribe-Post'],'List-Unsubscribe=One-Click');
-  assert.match(first.headers['List-Unsubscribe'],/^<https:\/\/nextstop.example\/api\/notifications\/unsubscribe\?token=/);
+  assert.match(first.headers['List-Unsubscribe'],/^<https:\/\/nxtup.example\/api\/notifications\/unsubscribe\?token=/);
   assert.match(emailFor({...record,deadline:'2027-01-01T17:00:00Z'},{siteUrl,secret,now}).subject,/24-Hour Final Call/);
   for (const override of [{opted_in:false},{saved_status:'applied'},{saved_status:'closed'},{deadline:'2026-12-31T00:00:00Z'}]) {
     assert.equal(emailFor({...record,...override},{siteUrl,secret,now}),null);
@@ -70,9 +70,10 @@ test('HTML and text include the official URL, local deadline, safe content, and 
 
 test('unsubscribe confirms on GET, opts out on signed POST, and rejects tampering',async()=>{
   const accounts=[];
-  const handler = unsubscribe({siteUrl},{NEXTSTOP_UNSUBSCRIBE_SECRET:secret},{store:{unsubscribe:async id=>accounts.push(id)}});
+  const handler = unsubscribe({siteUrl},{NXTUP_UNSUBSCRIBE_SECRET:secret},{store:{unsubscribe:async id=>accounts.push(id)}});
   const token = sign(user,secret);
   assert.equal(tokenOwner(token,secret),user);
+  assert.equal(tokenOwner(sign(user,secret,['next','stop'].join('')),secret),user);
   const url = '/api/notifications/unsubscribe?token='+token;
   assert.match((await call(handler,{url})).body,/method="post"/);
   assert.deepEqual(accounts,[]);
@@ -87,13 +88,13 @@ test('delivery rechecks opt-in, claims once, and sends through Resend with a sta
   const writes=[],calls=[];
   const store = {claim:async()=>ids.splice(0),load:async id=>id==='fixture'?record:{...record,opted_in:false},
     finish:async (id,value)=>writes.push([id,value])};
-  const transport = sender({RESEND_API_KEY:'fixture',RESEND_FROM_EMAIL:'NextStop <demo@example.test>'},
+  const transport = sender({RESEND_API_KEY:'fixture',RESEND_FROM_EMAIL:'NxtUp <demo@example.test>'},
     async (url,options)=>{calls.push([url,options]);return {ok:true,json:async()=>({id:'provider-fixture'})}});
   const result = await deliver({store,transport,siteUrl,secret,now:()=>now});
   assert.deepEqual(result,{mode:'resend',claimed:2,sent:1,skipped:1,failed:0});
   assert.equal((await deliver({store,transport,siteUrl,secret,now:()=>now})).sent,0);
   assert.equal(calls.length,1);
-  assert.equal(calls[0][1].headers['Idempotency-Key'],'nextstop-reminder-fixture');
+  assert.equal(calls[0][1].headers['Idempotency-Key'],'nxtup-reminder-fixture');
   assert.deepEqual(writes,[['fixture','provider-fixture'],['opt-out',null]]);
 });
 

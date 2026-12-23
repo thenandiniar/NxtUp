@@ -1,5 +1,5 @@
 (() => {
-  const config = globalThis.NextStopConfig || {};
+  const config = globalThis.NxtUpConfig || {};
   const client = config.url && config.anonKey && globalThis.supabase
     ? globalThis.supabase.createClient(config.url,config.anonKey) : null;
   const statuses = new Set(['interested','preparing','applied','closed']);
@@ -80,7 +80,7 @@
     }
     try { return await cloudRequest(route,options); }
     catch (error) {
-      console.error('NextStop data request failed',error.code || error.name);
+      console.error('NxtUp data request failed',error.code || error.name);
       return respond({},error.code === '42501' ? 403 : 500);
     }
   }
@@ -106,7 +106,7 @@
     return imported;
   }
 
-  globalThis.nextstopData = {
+  globalThis.nxtupData = {
     request,cloud:Boolean(client),google:Boolean(config.google),user,
     otp:email => result(client.auth.signInWithOtp({email,options:{emailRedirectTo:new URL('/',location.href).href}})),
     googleSignIn:() => result(client.auth.signInWithOAuth({provider:'google',options:{redirectTo:new URL('/',location.href).href}})),

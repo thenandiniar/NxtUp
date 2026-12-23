@@ -6,7 +6,8 @@ const categories = [
 const indiaDate = new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'});
 
 function refreshOutbox(account, approved = [], now = new Date(), official = []) {
-  const messages = [...(account.reminderOutbox || [])];
+  const messages = (account.reminderOutbox || []).map(message =>
+    message.key.startsWith('nxtup:') ? message : {...message,key:'nxtup:'+message.key});
   if (!account.remindersEnabled) return messages;
   const today = indiaDate.format(now);
   const nextWeek = indiaDate.format(new Date(now.getTime()+7*day));
@@ -21,11 +22,11 @@ function refreshOutbox(account, approved = [], now = new Date(), official = []) 
       item.url === 'https://internship.aicte-india.org/' && item.verifiedAt &&
       Number.isFinite(Date.parse(item.deadline)) && Date.parse(item.deadline) > now.getTime());
     const deadline = real ? real.reminderDate : indiaDate.format(listing ? new Date(listing.deadline) : sampleDeadline);
-    const key = id + ':' + deadline;
+    const key = 'nxtup:' + id + ':' + deadline;
     if (deadline < today || deadline > nextWeek || sent.has(key)) continue;
     messages.unshift({key,category:id,deadline,createdAt:now.toISOString(),
-      subject:'NextStop reminder: '+(real?.title || id),
-      body:real ? real.title+' has an application deadline on '+deadline+' (India time). Confirm the details at '+real.applicationUrl : 'A saved demo opportunity in '+id+' has a sample deadline on '+deadline+' (India time). Review your saved opportunities in NextStop.',
+      subject:'NxtUp reminder: '+(real?.title || id),
+      body:real ? real.title+' has an application deadline on '+deadline+' (India time). Confirm the details at '+real.applicationUrl : 'A saved demo opportunity in '+id+' has a sample deadline on '+deadline+' (India time). Review your saved opportunities in NxtUp.',
     });
     sent.add(key);
   }

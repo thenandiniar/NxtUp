@@ -1,12 +1,12 @@
 const fs = require('node:fs');
 const path = require('node:path');
-const origin = 'http://127.0.0.1:'+(process.env.NEXTSTOP_PORT || 4175);
+const origin = 'http://127.0.0.1:'+(process.env.NXTUP_PORT || 4175);
 
 async function main() {
   const headers = {Origin:origin,'Content-Type':'application/json'};
   let cookie;
   try {
-    if (process.env.NEXTSTOP_INGEST_TOKEN) headers.Authorization = 'Bearer '+process.env.NEXTSTOP_INGEST_TOKEN;
+    if (process.env.NXTUP_INGEST_TOKEN) headers.Authorization = 'Bearer '+process.env.NXTUP_INGEST_TOKEN;
     else {
       const key = fs.readFileSync(path.join(__dirname,'../prototype/.demo-reviewer-key'),'utf8').trim();
       const session = await fetch(origin+'/api/reviewer',{method:'POST',headers,body:JSON.stringify({key})});

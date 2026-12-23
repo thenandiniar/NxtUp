@@ -103,7 +103,7 @@ begin
 end;
 $$;
 revoke all on function public.create_profile() from public;
-create trigger create_nextstop_profile after insert on auth.users
+create trigger create_nxtup_profile after insert on auth.users
 for each row execute function public.create_profile();
 insert into public.profiles(id) select id from auth.users on conflict do nothing;
 

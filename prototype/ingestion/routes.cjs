@@ -7,11 +7,11 @@ const funding = require('./fellowships.cjs');
 
 function sources(env = process.env) {
   const configs = [
-    internships.adapter(env.NEXTSTOP_TRACKER_REPO || 'vanshb03/Summer2027-Internships'),
-    funding.adapter('NSF Funding RSS',env.NEXTSTOP_FUNDING_RSS_URL || 'https://www.nsf.gov/rss/rss_www_funding_pgm_annc_inf.xml','U.S. National Science Foundation'),
+    internships.adapter(env.NXTUP_TRACKER_REPO || 'vanshb03/Summer2027-Internships'),
+    funding.adapter('NSF Funding RSS',env.NXTUP_FUNDING_RSS_URL || 'https://www.nsf.gov/rss/rss_www_funding_pgm_annc_inf.xml','U.S. National Science Foundation'),
   ];
-  if (env.NEXTSTOP_MLH_FEED_URL) configs.push(hackathons.adapter('MLH',env.NEXTSTOP_MLH_FEED_URL));
-  if (env.NEXTSTOP_DEVPOST_RSS_URL) configs.push(hackathons.adapter('Devpost',env.NEXTSTOP_DEVPOST_RSS_URL));
+  if (env.NXTUP_MLH_FEED_URL) configs.push(hackathons.adapter('MLH',env.NXTUP_MLH_FEED_URL));
+  if (env.NXTUP_DEVPOST_RSS_URL) configs.push(hackathons.adapter('Devpost',env.NXTUP_DEVPOST_RSS_URL));
   return configs;
 }
 
@@ -28,7 +28,7 @@ function intakeRoutes({origin,isReviewer,cloud,store = queue(),adapters = source
     const route = request.url;
     const isWrite = method !== 'GET';
     if (isWrite && (request.headers.origin !== origin || request.headers['content-type'] !== 'application/json'))
-      return reply(403,{error:'Use the same-origin NextStop form.'});
+      return reply(403,{error:'Use the same-origin NxtUp form.'});
     const authorization = request.headers.authorization;
     async function api(endpoint,options = {}) {
       const result = await fetch(new URL('/rest/v1/'+endpoint,cloud.url),{...options,

@@ -7,7 +7,7 @@
     const options = input === undefined ? {} : {
       method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(input),
     };
-    const response = await nextstopData.request('/api/intake/'+route,options);
+    const response = await nxtupData.request('/api/intake/'+route,options);
     const payload = await response.json();
     if (!response.ok) throw Error(payload.error || 'Request failed.');
     return payload;
@@ -38,8 +38,8 @@
         form.reset();
         toggleDeadline();
         notice.textContent = result.outcome === 'duplicates'
-          ? 'This opportunity is already in NextStop. Its last-seen date was refreshed.'
-          : 'Opportunity submitted for review.';
+          ? 'This opportunity is already in NxtUp. Its last-seen date was refreshed.'
+          : 'Opportunity submitted to NxtUp for review.';
       } catch (error) { notice.textContent = error.message; }
       finally { submit.disabled = false; }
     });

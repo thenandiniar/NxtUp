@@ -6,7 +6,7 @@ form.addEventListener('submit',async event => {
   const button = form.querySelector('button');
   button.disabled = true;
   try {
-    const response = await nextstopData.request('/api/legal',{
+    const response = await nxtupData.request('/api/legal',{
       method:'POST',headers:{'Content-Type':'application/json'},
       body:JSON.stringify(Object.fromEntries(new FormData(form))),
     });

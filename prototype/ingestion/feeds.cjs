@@ -2,7 +2,7 @@ const {https} = require('./engine.cjs');
 
 async function fetchText(url) {
   const response = await fetch(https(url),{redirect:'error',signal:AbortSignal.timeout(15000),
-    headers:{'User-Agent':'NextStop-Opportunity-Syndication/1.0'}});
+    headers:{'User-Agent':'NxtUp-Opportunity-Syndication/1.0'}});
   if (!response.ok) throw Error('HTTP '+response.status);
   if (!response.body) throw Error('Empty feed response');
   const chunks = [];

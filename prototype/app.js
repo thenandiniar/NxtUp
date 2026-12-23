@@ -30,24 +30,24 @@ function reviewedOpportunity(state) {
   return null;
 }
 
-let visibleOpportunities = nextstopData.cloud ? [] : opportunities;
+let visibleOpportunities = nxtupData.cloud ? [] : opportunities;
 
 function applyReviewState(state) {
   const deadline = reviewedOpportunity(state);
   visibleOpportunities = deadline
     ? opportunities.map(item => item.category === 'Internships' ? {...item,deadline,reviewed:true} : item)
-    : nextstopData.cloud ? [] : opportunities;
+    : nxtupData.cloud ? [] : opportunities;
   render();
 }
 
 async function refreshReviewState() {
   try {
     if (location.protocol === 'http:') {
-      const response = await nextstopData.request('/api/demo-review');
+      const response = await nxtupData.request('/api/demo-review');
       if (!response.ok) throw new Error('Review API unavailable');
       applyReviewState(await response.json());
     } else {
-      applyReviewState(JSON.parse(localStorage.getItem('nextstop-demo-review-v1') || 'null'));
+      applyReviewState(JSON.parse(localStorage.getItem('nxtup_demo-review-v1') || 'null'));
     }
   } catch {
     applyReviewState(null);
@@ -59,7 +59,7 @@ const officialSection = document.querySelector('#official-opportunities');
 const officialCards = document.querySelector('#official-cards');
 const officialDate = new Intl.DateTimeFormat('en-IN',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Kolkata'});
 
-const directoryNotice = "NextStop is an independent discovery directory. We aggregate factual program details and link directly to official sources. We are not affiliated with program organizers unless explicitly noted. Always verify deadlines and eligibility on official portals.";
+const directoryNotice = "NxtUp is an independent discovery directory. We aggregate factual program details and link directly to official sources. We are not affiliated with program organizers unless explicitly noted. Always verify deadlines and eligibility on official portals.";
 const query = document.querySelector('#query');
 const category = document.querySelector('#category');
 const view = document.querySelector('#view');
@@ -102,7 +102,7 @@ function eligibilityDetails(categoryName) {
 
 const savedOnly = document.querySelector('#saved-only');
 const trackingMessage = document.querySelector('#tracking-message');
-const trackingKey = 'nextstop-applications-v1';
+const trackingKey = 'nxtup_applications-v1';
 const statuses = ['Interested','Preparing','Applied','Closed'];
 let tracking = {};
 
@@ -130,8 +130,8 @@ function officialCalendarFile(entry) {
       'DTEND;VALUE=DATE:' + new Date(Date.parse(entry.reminderDate) + 86400000).toISOString().slice(0,10).replaceAll('-','')]
     : ['DTSTART:' + stamp(new Date(entry.deadline)),'DURATION:PT15M'];
   const escape = value => value.replaceAll('\\','\\\\').replaceAll('\n','\\n').replaceAll(';','\\;').replaceAll(',','\\,');
-  return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//NextStop//Opportunity Tracker//EN','BEGIN:VEVENT',
-    'UID:' + entry.id + '-deadline@nextstop.local','DTSTAMP:' + stamp(new Date()),
+  return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//NxtUp//Opportunity Tracker//EN','BEGIN:VEVENT',
+    'UID:' + entry.id + '-deadline@nxtup.local','DTSTAMP:' + stamp(new Date()),
     ...eventTime,'SUMMARY:' + escape(entry.title + ' application deadline'),'URL:' + entry.applicationUrl,
     'BEGIN:VALARM','ACTION:DISPLAY','TRIGGER:-P1D','DESCRIPTION:Application deadline tomorrow','END:VALARM',
     'END:VEVENT','END:VCALENDAR',''].join('\r\n');
@@ -152,8 +152,8 @@ function calendarFile(item) {
   const stamp = new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d{3}Z$/,'Z');
   const id = item.id.toLowerCase().replace(/[^a-z0-9]+/g,'-');
   return [
-    'BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//NextStop//Opportunity Tracker//EN',
-    'BEGIN:VEVENT','UID:demo-' + id + '-' + calendarDate(item.deadline) + '@nextstop.local',
+    'BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//NxtUp//Opportunity Tracker//EN',
+    'BEGIN:VEVENT','UID:demo-' + id + '-' + calendarDate(item.deadline) + '@nxtup.local',
     'DTSTAMP:' + stamp,'DTSTART;VALUE=DATE:' + calendarDate(item.deadline),
     'DTEND;VALUE=DATE:' + calendarDate(end),'SUMMARY:Demo deadline - ' + item.title,
     'URL:' + item.url,'BEGIN:VALARM','ACTION:DISPLAY','TRIGGER:-P1D',
@@ -199,7 +199,7 @@ async function accountRequest(route,method='GET',data) {
   const options = method === 'GET' ? {} : {
     method, headers:{'Content-Type':'application/json'}, body:JSON.stringify(data || {}),
   };
-  const response = await nextstopData.request('/api/account' + route,options);
+  const response = await nxtupData.request('/api/account' + route,options);
   if (!response.ok) throw new Error(String(response.status));
   return response.json();
 }
@@ -232,7 +232,7 @@ async function updateOutbox(enabled) {
       outbox.append(row);
     }
     outboxStatus.textContent = state.outbox.length
-      ? state.outbox.length + (nextstopData.cloud ? ' pending reminders.' : ' prepared demo reminders.')
+      ? state.outbox.length + (nxtupData.cloud ? ' pending reminders.' : ' prepared demo reminders.')
       : 'No prepared reminders.';
   } catch {
     if (current === reminderRequest) outboxStatus.textContent = 'Could not load reminder settings.';
@@ -250,14 +250,14 @@ refreshOutboxButton.addEventListener('click',() => updateOutbox());
 function showAccount(account) {
   signedIn = Boolean(account.name);
   tracking = signedIn ? account.tracking : JSON.parse(localStorage.getItem(trackingKey) || '{}');
-  accountForm.hidden = signedIn || nextstopData.cloud;
-  cloudAuth.hidden = !nextstopData.cloud || signedIn;
-  importButton.hidden = !nextstopData.cloud || !signedIn || !localTrackingSources().length;
+  accountForm.hidden = signedIn || nxtupData.cloud;
+  cloudAuth.hidden = !nxtupData.cloud || signedIn;
+  importButton.hidden = !nxtupData.cloud || !signedIn || !localTrackingSources().length;
   logout.hidden = !signedIn;
   reminderSettings.hidden = !signedIn;
   if (signedIn) updateOutbox();
   else { reminderRequest++; outbox.replaceChildren(); }
-  accountMessage.textContent = signedIn ? 'Signed in as ' + account.name : nextstopData.cloud ? 'Use an email link to sign in or recover access.' : 'Use a fictitious username and demo passphrase.';
+  accountMessage.textContent = signedIn ? 'Signed in as ' + account.name : nxtupData.cloud ? 'Use an email link to sign in or recover access.' : 'Use a fictitious username and demo passphrase.';
   render();
 }
 
@@ -266,7 +266,7 @@ const googleAuth = document.querySelector('#google-auth');
 const importButton = document.querySelector('#import-local');
 
 function localTrackingSources() {
-  return Object.keys(localStorage).filter(key => key.endsWith('-applications-v1')).flatMap(key => {
+  return Object.keys(localStorage).filter(key => key === trackingKey).flatMap(key => {
     try {
       const entries = JSON.parse(localStorage.getItem(key) || '{}');
       return entries && typeof entries === 'object' && Object.keys(entries).length ? [{key,entries}] : [];
@@ -274,34 +274,34 @@ function localTrackingSources() {
   });
 }
 
-if (nextstopData.cloud) {
+if (nxtupData.cloud) {
   document.querySelector('#catalog-mode').textContent = 'Verified opportunities with official links.';
   document.querySelector('#account-heading').textContent = 'Student account';
   document.querySelector('#reminders-label').textContent = 'Email me about saved deadlines';
   document.querySelector('#reminders-description').textContent = 'Receive one email per eligible saved deadline when delivery is enabled. Change this preference at any time.';
   accountForm.hidden = true;
   cloudAuth.hidden = false;
-  googleAuth.hidden = !nextstopData.google;
+  googleAuth.hidden = !nxtupData.google;
   cloudAuth.addEventListener('submit',async event => {
     event.preventDefault();
     const button = cloudAuth.querySelector('[type=submit]');
     button.disabled = true;
     try {
-      await nextstopData.otp(cloudAuth.elements.email.value.trim());
+      await nxtupData.otp(cloudAuth.elements.email.value.trim());
       accountMessage.textContent = 'Check your email for the sign-in link.';
     } catch {
       accountMessage.textContent = 'Could not send a link. Check the email address and try again.';
     } finally { button.disabled = false; }
   });
   googleAuth.addEventListener('click',async () => {
-    try { await nextstopData.googleSignIn(); }
+    try { await nxtupData.googleSignIn(); }
     catch { accountMessage.textContent = 'Google sign-in is unavailable. Try an email link.'; }
   });
   importButton.addEventListener('click',async () => {
     importButton.disabled = true;
     try {
       const sources = localTrackingSources();
-      const imported = await nextstopData.importLocal(Object.assign({},...sources.map(source => source.entries)));
+      const imported = await nxtupData.importLocal(Object.assign({},...sources.map(source => source.entries)));
       for (const {key,entries} of sources) {
         for (const id of imported) delete entries[id];
         if (Object.keys(entries).length) localStorage.setItem(key,JSON.stringify(entries));
@@ -377,14 +377,14 @@ workspaceBody.addEventListener('click',event => {
   const officialId = event.target.dataset.officialCalendar;
   if (officialId) {
     const official = officialEntries.find(entry => entry.id === officialId && entry.reminderDate);
-    if (official) downloadCalendar(officialCalendarFile(official),'nextstop-' + official.id + '.ics');
+    if (official) downloadCalendar(officialCalendarFile(official),'nxtup-' + official.id + '.ics');
     return;
   }
   const calendarId = event.target.dataset.calendar;
   if (calendarId) {
     const item = visibleOpportunities.find(entry => entry.id === calendarId);
     if (!item) return;
-    downloadCalendar(calendarFile(item),'nextstop-demo-deadline.ics');
+    downloadCalendar(calendarFile(item),'nxtup-demo-deadline.ics');
     return;
   }
   const id = event.target.dataset.save;
@@ -411,7 +411,7 @@ function render() {
     (!cost.value || item.cost === cost.value) &&
     [item.category,item.title,item.description,item.source].join(' ').toLowerCase().includes(term)
   );
-  count.textContent = nextstopData.cloud ? (officialCount ? officialCount + ' verified opportunities' : 'No opportunities match these filters.') : matches.length ? matches.length + ' sample opportunities' : officialCount ? 'No sample listings match.' : 'No matches. Try another search or filter.';
+  count.textContent = nxtupData.cloud ? (officialCount ? officialCount + ' verified opportunities' : 'No opportunities match these filters.') : matches.length ? matches.length + ' sample opportunities' : officialCount ? 'No sample listings match.' : 'No matches. Try another search or filter.';
   results.className = view.value;
   results.innerHTML = matches.map(item => {
     const cover = view.value === 'cards' ? '<div class="cover cover-' + (opportunities.findIndex(entry => entry.id === item.id) % 3) + '" aria-hidden="true"><span>' + item.category + '</span></div>' : '';
@@ -449,13 +449,13 @@ workspaceBody.addEventListener('submit',async event => {
   const button = form.querySelector('button');
   button.disabled = true;
   try {
-    const response = await nextstopData.request('/api/demo-reports',{
+    const response = await nxtupData.request('/api/demo-reports',{
       method:'POST',headers:{'Content-Type':'application/json'},
       body:JSON.stringify({id:form.dataset.report,reason}),
     });
     if (!response.ok) throw new Error('Report failed');
     form.reset();
-    trackingMessage.textContent = nextstopData.cloud ? 'Report sent to the review queue.' : 'Demo report sent to the review queue.';
+    trackingMessage.textContent = nxtupData.cloud ? 'Report sent to the review queue.' : 'Demo report sent to the review queue.';
   } catch {
     trackingMessage.textContent = 'Could not submit the report. Try again from the running preview.';
   } finally {
@@ -532,7 +532,7 @@ function renderOfficialOpportunities() {
     sourceText.textContent = directoryNotice;
     sourceNotice.append(sourceSummary,sourceText);
     card.append(sourceNotice,controls);
-    if (nextstopData.cloud) card.append(buildOfficialReport(entry));
+    if (nxtupData.cloud) card.append(buildOfficialReport(entry));
     officialCards.append(card);
   }
   return entries.length;
@@ -541,11 +541,11 @@ function renderOfficialOpportunities() {
 async function loadOfficialOpportunities() {
   if (location.protocol !== 'http:') return;
   try {
-    const response = await nextstopData.request('/api/official-sources');
+    const response = await nxtupData.request('/api/official-sources');
     if (!response.ok) throw new Error('Official sources unavailable');
     officialEntries = (await response.json()).filter(entry => entry.verifiedAt);
-    if (!nextstopData.cloud) {
-      const intake = await nextstopData.request('/api/intake/catalog');
+    if (!nxtupData.cloud) {
+      const intake = await nxtupData.request('/api/intake/catalog');
       if (intake.ok) officialEntries.push(...await intake.json());
     }
     render();

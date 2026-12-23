@@ -1,5 +1,5 @@
 function deployment(env = process.env) {
-  const port = Number(env.NEXTSTOP_PORT || 4175);
+  const port = Number(env.NXTUP_PORT || 4175);
   const site = new URL(env.SITE_URL || 'http://localhost:'+port);
   if (!['http:','https:'].includes(site.protocol) || site.username || site.password) throw Error('Invalid SITE_URL');
   const url = env.NEXT_PUBLIC_SUPABASE_URL || env.SUPABASE_URL || '';
@@ -7,7 +7,7 @@ function deployment(env = process.env) {
   return {
     port,siteUrl:site.origin,
     cloud:url && anonKey ? {url, key:anonKey} : null,
-    browser:{url,anonKey,google:env.NEXTSTOP_GOOGLE_AUTH === 'true'},
+    browser:{url,anonKey,google:env.NXTUP_GOOGLE_AUTH === 'true'},
   };
 }
 function localOrigin(request,config) {

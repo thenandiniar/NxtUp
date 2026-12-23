@@ -13,14 +13,14 @@ function logReview(action,title) {
   history = [{action,title,at:new Date().toISOString()},...history].slice(0,20);
 }
 
-const reviewKey = 'nextstop-demo-review-v1';
+const reviewKey = 'nxtup_demo-review-v1';
 const allowedSources = new Set(feeds.flat().map(record => record.url));
 
 async function restoreReview() {
   try {
         let saved = JSON.parse(localStorage.getItem(reviewKey) || 'null');
     if (location.protocol === 'http:') {
-      const response = await nextstopData.request('/api/demo-review');
+      const response = await nxtupData.request('/api/demo-review');
       if (!response.ok) throw new Error('Review read failed');
       const persisted = await response.json();
       saved = persisted;
@@ -44,7 +44,7 @@ async function restoreReview() {
 let writes = Promise.resolve();
 
 async function writeReview(state) {
-  const response = await nextstopData.request('/api/demo-review',{
+  const response = await nxtupData.request('/api/demo-review',{
     method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(state),
   });
   if (!response.ok) throw new Error('Review write failed');
@@ -182,7 +182,7 @@ const refreshReports = document.querySelector('#refresh-reports');
 async function showReports() {
   refreshReports.disabled = true;
   try {
-    const response = await nextstopData.request('/api/demo-reports',{cache:'no-store'});
+    const response = await nxtupData.request('/api/demo-reports',{cache:'no-store'});
     if (!response.ok) throw new Error('Reports unavailable');
     const entries = await response.json();
     reports.replaceChildren();
@@ -198,7 +198,7 @@ async function showReports() {
         resolve.addEventListener('click',async () => {
           resolve.disabled = true;
           try {
-            const reply = await nextstopData.request('/api/demo-reports',{
+            const reply = await nxtupData.request('/api/demo-reports',{
               method:'PATCH',headers:{'Content-Type':'application/json'},
               body:JSON.stringify({id:entry.id,reason:entry.reason}),
             });
@@ -234,7 +234,7 @@ async function sessionRequest(method = 'GET',key) {
   const options = method === 'GET' ? {} : {
     method,headers:{'Content-Type':'application/json'},body:JSON.stringify({key}),
   };
-  const response = await nextstopData.request('/api/reviewer',options);
+  const response = await nxtupData.request('/api/reviewer',options);
   if (!response.ok) throw new Error(String(response.status));
   return response.json();
 }
@@ -291,17 +291,17 @@ reviewerLogout.addEventListener('click',async () => {
   } catch { reviewerStatus.textContent = 'Could not lock review. Try again.'; }
 });
 
-if (!nextstopData.cloud && location.protocol === 'http:') {
+if (!nxtupData.cloud && location.protocol === 'http:') {
   sessionRequest().then(session => session.active ? openReview() : lockReview())
     .catch(() => { reviewerStatus.textContent = 'The local reviewer service is unavailable.'; });
-} else if (!nextstopData.cloud) {
-  reviewerStatus.textContent = 'Open the running NextStop preview to access review.';
+} else if (!nxtupData.cloud) {
+  reviewerStatus.textContent = 'Open the running NxtUp preview to access review.';
 }
 async function showOfficialSources() {
   const list = document.querySelector('#official-review');
   const status = document.querySelector('#official-review-status');
   try {
-    const response = await nextstopData.request('/api/official-sources');
+    const response = await nxtupData.request('/api/official-sources');
     if (!response.ok) throw new Error('Official sources unavailable');
     const entries = await response.json();
     list.replaceChildren();
@@ -326,7 +326,7 @@ async function showOfficialSources() {
       button.addEventListener('click',async () => {
         button.disabled = true;
         try {
-          const reply = await nextstopData.request('/api/official-sources',{
+          const reply = await nxtupData.request('/api/official-sources',{
             method:'POST',headers:{'Content-Type':'application/json'},
             body:JSON.stringify({id:entry.id,version:entry.version,action:entry.verifiedAt ? 'withdraw' : 'approve'}),
           });
