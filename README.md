@@ -81,6 +81,8 @@ Students submit an organizer URL, eligibility note and fee through **Submit Oppo
 
 ## 1-Click Deploy to Vercel
 
+**Quick start:** import the repository into Vercel and deploy with no environment variables. The site runs in guest mode with the verified catalog, search and browser-only saves. Accounts, submissions, review and email reminders stay off until Supabase is configured. To enable them, follow the steps below and redeploy.
+
 1. Link the hosted Supabase project and apply all migrations with `npx supabase db push`. Include the seed only on a database where you want the starter catalog.
 2. [Import NxtUp into Vercel](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fthenandiniar%2FNxtUp&project-name=nxtup). Select the repository root and the Other framework preset. The checked-in config runs `npm run build`, serves `dist/public`, and uses the root `api/` functions.
 3. Use the `nxtup` Vercel project name. Set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` (or their unprefixed aliases), plus the exact HTTPS `SITE_URL` for the deployed app. Configure the same site and redirect URL in Supabase Auth. Smoke-test sign-in with the project's configured Auth mail transport.

@@ -30,19 +30,21 @@ function reviewedOpportunity(state) {
   return null;
 }
 
-let visibleOpportunities = nxtupData.cloud ? [] : opportunities;
+const published = nxtupData.cloud || nxtupData.guest;
+const served = location.protocol !== 'file:';
+let visibleOpportunities = published ? [] : opportunities;
 
 function applyReviewState(state) {
   const deadline = reviewedOpportunity(state);
   visibleOpportunities = deadline
     ? opportunities.map(item => item.category === 'Internships' ? {...item,deadline,reviewed:true} : item)
-    : nxtupData.cloud ? [] : opportunities;
+    : published ? [] : opportunities;
   render();
 }
 
 async function refreshReviewState() {
   try {
-    if (location.protocol === 'http:') {
+    if (served) {
       const response = await nxtupData.request('/api/demo-review');
       if (!response.ok) throw new Error('Review API unavailable');
       applyReviewState(await response.json());
@@ -108,9 +110,7 @@ let tracking = {};
 
 try {
   const stored = JSON.parse(localStorage.getItem(trackingKey) || '{}');
-  tracking = Object.fromEntries(visibleOpportunities.filter(item =>
-    statuses.includes(stored?.[item.id])
-  ).map(item => [item.id,stored[item.id]]));
+  tracking = Object.fromEntries(Object.entries(stored || {}).filter(([,status]) => statuses.includes(status)));
 } catch {
   trackingMessage.textContent = 'Saved opportunities are unavailable in this browser.';
 }
@@ -316,7 +316,12 @@ if (nxtupData.cloud) {
   });
 }
 
-if (location.protocol === 'http:') {
+if (nxtupData.guest) {
+  document.querySelector('#catalog-mode').textContent = 'Verified opportunities with official links. Saved items stay in this browser.';
+  for (const selector of ['#review-link','#community-open','#eligibility-panel','#cost-filter']) document.querySelector(selector).hidden = true;
+}
+
+if (served && !nxtupData.guest) {
   document.querySelector('#account-panel').hidden = false;
   accountRequest('').then(showAccount).catch(() => {
     accountMessage.textContent = 'Local account service is unavailable. Guest tracking still works.';
@@ -411,7 +416,7 @@ function render() {
     (!cost.value || item.cost === cost.value) &&
     [item.category,item.title,item.description,item.source].join(' ').toLowerCase().includes(term)
   );
-  count.textContent = nxtupData.cloud ? (officialCount ? officialCount + ' verified opportunities' : 'No opportunities match these filters.') : matches.length ? matches.length + ' sample opportunities' : officialCount ? 'No sample listings match.' : 'No matches. Try another search or filter.';
+  count.textContent = published ? (officialCount ? officialCount + ' verified opportunities' : 'No opportunities match these filters.') : matches.length ? matches.length + ' sample opportunities' : officialCount ? 'No sample listings match.' : 'No matches. Try another search or filter.';
   results.className = view.value;
   results.innerHTML = matches.map(item => {
     const cover = view.value === 'cards' ? '<div class="cover cover-' + (opportunities.findIndex(entry => entry.id === item.id) % 3) + '" aria-hidden="true"><span>' + item.category + '</span></div>' : '';
@@ -539,12 +544,12 @@ function renderOfficialOpportunities() {
 }
 
 async function loadOfficialOpportunities() {
-  if (location.protocol !== 'http:') return;
+  if (!served) return;
   try {
     const response = await nxtupData.request('/api/official-sources');
     if (!response.ok) throw new Error('Official sources unavailable');
     officialEntries = (await response.json()).filter(entry => entry.verifiedAt);
-    if (!nxtupData.cloud) {
+    if (!published) {
       const intake = await nxtupData.request('/api/intake/catalog');
       if (intake.ok) officialEntries.push(...await intake.json());
     }

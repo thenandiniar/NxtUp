@@ -2,6 +2,8 @@
   const config = globalThis.NxtUpConfig || {};
   const client = config.url && config.anonKey && globalThis.supabase
     ? globalThis.supabase.createClient(config.url,config.anonKey) : null;
+  // Hosted without Supabase: a published catalog and browser-only saves.
+  const guest = !client && Boolean(config.guest);
   const statuses = new Set(['interested','preparing','applied','closed']);
   const result = async operation => {
     const {data,error} = await operation;
@@ -72,7 +74,17 @@
     return respond({},404);
   }
 
+  async function guestRequest(route,options) {
+    if ((options.method || 'GET') !== 'GET') return respond({error:'This feature is not available yet.'},503);
+    if (route === '/api/demo-review') return respond({records:[]});
+    if (route !== '/api/official-sources') return respond({},404);
+    const response = await fetch('/catalog.json');
+    if (!response.ok) return respond({},response.status);
+    return respond((await response.json()).filter(row => !row.deadline || Date.parse(row.deadline) > Date.now()));
+  }
+
   async function request(route,options = {}) {
+    if (guest) return guestRequest(route,options);
     if (!client) return fetch(route,options);
     if (route.startsWith('/api/intake/') || route === '/api/legal') {
       const {session} = await result(client.auth.getSession());
@@ -107,7 +119,7 @@
   }
 
   globalThis.nxtupData = {
-    request,cloud:Boolean(client),google:Boolean(config.google),user,
+    request,guest,cloud:Boolean(client),google:Boolean(config.google),user,
     otp:email => result(client.auth.signInWithOtp({email,options:{emailRedirectTo:new URL('/',location.href).href}})),
     googleSignIn:() => result(client.auth.signInWithOAuth({provider:'google',options:{redirectTo:new URL('/',location.href).href}})),
     importLocal,

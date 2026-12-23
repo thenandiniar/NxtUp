@@ -27,4 +27,6 @@ for (const name of files.filter(name=>name !== 'curated-sources.json' && /^[^/\\
   fs.copyFileSync(path.join(source,name),path.join(publicDir,name));
 }
 fs.copyFileSync(path.join(root,'node_modules','@supabase','supabase-js','dist','umd','supabase.js'),path.join(publicDir,'supabase.js'));
+const {publicCatalog} = require('../prototype/official-sources.cjs');
+fs.writeFileSync(path.join(publicDir,'catalog.json'),JSON.stringify(publicCatalog()));
 console.log('Built NxtUp local server in dist/ and Vercel assets in dist/public/.');
