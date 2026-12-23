@@ -55,3 +55,15 @@ test('GitHub Pages build works from a project subpath',() => {
 test('the app does not gate the catalog or accounts on plain HTTP',() => {
   assert.doesNotMatch(read('app.js'),/location\.protocol [!=]== 'http:'/);
 });
+
+test('the published catalog is used when the database is unavailable',async () => {
+  const failing = {select() { return this; },eq() { return this; },or() { return this; },
+    order: async () => ({error:{code:'offline'}})};
+  const context = {NxtUpConfig:{url:'https://x.supabase.co',anonKey:'public'},Response,URL,
+    console:{error() {}},supabase:{createClient:() => ({from:() => failing})},
+    fetch:async () => new Response(JSON.stringify(publicCatalog()))};
+  vm.runInNewContext(read('data.js'),context);
+  const response = await context.nxtupData.request('/api/official-sources');
+  assert.ok(response.ok);
+  assert.ok((await response.json()).length >= 34);
+});

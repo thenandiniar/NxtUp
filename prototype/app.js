@@ -247,6 +247,29 @@ async function updateOutbox(enabled) {
 reminderToggle.addEventListener('change',() => updateOutbox(reminderToggle.checked));
 refreshOutboxButton.addEventListener('click',() => updateOutbox());
 
+async function updateReviewLink() {
+  const link = document.querySelector('#review-link');
+  link.hidden = true;
+  if (!signedIn) return;
+  const response = await nxtupData.request('/api/reviewer');
+  if (!response.ok || !(await response.json()).active || !signedIn) return;
+  link.textContent = 'Review';
+  link.hidden = false;
+}
+
+// Guest saves use slugs; database records use their own ids.
+function adoptGuestSaves() {
+  if (!nxtupData.cloud || signedIn) return;
+  let changed = false;
+  for (const entry of officialEntries) {
+    if (!entry.slug || entry.slug === entry.id || !tracking[entry.slug]) continue;
+    tracking[entry.id] ||= tracking[entry.slug];
+    delete tracking[entry.slug];
+    changed = true;
+  }
+  if (changed) try { localStorage.setItem(trackingKey,JSON.stringify(tracking)); } catch {}
+}
+
 function showAccount(account) {
   signedIn = Boolean(account.name);
   tracking = signedIn ? account.tracking : JSON.parse(localStorage.getItem(trackingKey) || '{}');
@@ -255,8 +278,10 @@ function showAccount(account) {
   importButton.hidden = !nxtupData.cloud || !signedIn || !localTrackingSources().length;
   logout.hidden = !signedIn;
   reminderSettings.hidden = !signedIn;
+  if (nxtupData.cloud) updateReviewLink();
   if (signedIn) updateOutbox();
   else { reminderRequest++; outbox.replaceChildren(); }
+  adoptGuestSaves();
   accountMessage.textContent = signedIn ? 'Signed in as ' + account.name : nxtupData.cloud ? 'Use an email link to sign in or recover access.' : 'Use a fictitious username and demo passphrase.';
   render();
 }
@@ -277,6 +302,9 @@ function localTrackingSources() {
 if (nxtupData.cloud) {
   document.querySelector('#catalog-mode').textContent = 'Verified opportunities with official links.';
   document.querySelector('#account-heading').textContent = 'Student account';
+  document.querySelector('#review-link').hidden = true;
+  document.querySelector('#eligibility-panel summary').textContent = 'Check eligibility';
+  document.querySelector('#eligibility-panel p').textContent = 'These optional values stay on this page. They apply to listings with published requirements.';
   document.querySelector('#reminders-label').textContent = 'Email me about saved deadlines';
   document.querySelector('#reminders-description').textContent = 'Receive one email per eligible saved deadline when delivery is enabled. Change this preference at any time.';
   accountForm.hidden = true;
@@ -290,7 +318,7 @@ if (nxtupData.cloud) {
       await nxtupData.otp(cloudAuth.elements.email.value.trim());
       accountMessage.textContent = 'Check your email for the sign-in link.';
     } catch {
-      accountMessage.textContent = 'Could not send a link. Check the email address and try again.';
+      accountMessage.textContent = 'Could not send a sign-in link. You can keep saving opportunities in this browser and try again later.';
     } finally { button.disabled = false; }
   });
   googleAuth.addEventListener('click',async () => {
@@ -554,6 +582,7 @@ async function loadOfficialOpportunities() {
       const intake = await nxtupData.request('/api/intake/catalog');
       if (intake.ok) officialEntries.push(...await intake.json());
     }
+    adoptGuestSaves();
     render();
   } catch {
     officialEntries = [];

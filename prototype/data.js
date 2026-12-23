@@ -74,13 +74,17 @@
     return respond({},404);
   }
 
+  async function publishedCatalog() {
+    const response = await fetch('catalog.json');
+    if (!response.ok) return respond({},response.status);
+    return respond((await response.json()).filter(row => !row.deadline || Date.parse(row.deadline) > Date.now()));
+  }
+
   async function guestRequest(route,options) {
     if ((options.method || 'GET') !== 'GET') return respond({error:'This feature is not available yet.'},503);
     if (route === '/api/demo-review') return respond({records:[]});
     if (route !== '/api/official-sources') return respond({},404);
-    const response = await fetch('catalog.json');
-    if (!response.ok) return respond({},response.status);
-    return respond((await response.json()).filter(row => !row.deadline || Date.parse(row.deadline) > Date.now()));
+    return publishedCatalog();
   }
 
   async function request(route,options = {}) {
@@ -93,6 +97,7 @@
     try { return await cloudRequest(route,options); }
     catch (error) {
       console.error('NxtUp data request failed',error.code || error.name);
+      if (route === '/api/official-sources' && (options.method || 'GET') === 'GET') return publishedCatalog();
       return respond({},error.code === '42501' ? 403 : 500);
     }
   }
