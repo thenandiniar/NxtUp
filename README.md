@@ -79,7 +79,13 @@ Set `NXTUP_TRACKER_REPO` to choose another MIT or CC0-1.0 tracker and `NXTUP_FUN
 
 Students submit an organizer URL, eligibility note and fee through **Submit Opportunity**. The queue stores a generated description, source facts and provenance. New records stay pending. A repeated title and organization updates the last-seen timestamp without changing reviewer decisions. Use **Edit & approve** to correct a listing first, **Reject** to withdraw it, or **Dismiss expired** to clear expired candidates from the pending queue.
 
+## Free hosting on GitHub Pages
+
+In the repository, open Settings → Pages and set Source to **GitHub Actions**. Every push to `main` then tests, builds and publishes the guest version at <https://thenandiniar.github.io/NxtUp/>. It has the verified catalog, search and browser-only saves. Accounts, submissions, review and email reminders are not included.
+
 ## 1-Click Deploy to Vercel
+
+**Quick start:** import the repository into Vercel and deploy with no environment variables. The site runs in guest mode with the verified catalog, search and browser-only saves. Accounts, submissions, review and email reminders stay off until Supabase is configured. To enable them, follow the steps below and redeploy.
 
 1. Link the hosted Supabase project and apply all migrations with `npx supabase db push`. Include the seed only on a database where you want the starter catalog.
 2. [Import NxtUp into Vercel](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fthenandiniar%2FNxtUp&project-name=nxtup). Select the repository root and the Other framework preset. The checked-in config runs `npm run build`, serves `dist/public`, and uses the root `api/` functions.

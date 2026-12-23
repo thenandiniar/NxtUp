@@ -72,6 +72,11 @@ module.exports = officialSources;
 
 
 module.exports.sourceIds = new Set(sources.map(source => source.id));
+module.exports.publicCatalog = () => {
+  const approvals = loadApprovals();
+  return sources.filter(source => approvals[source.id]?.version === source.version)
+    .map(source => ({...source,verifiedAt:approvals[source.id].verifiedAt}));
+};
 module.exports.approvedReminderSources = function approvedReminderSources(now = Date.now()) {
   const approvals = loadApprovals();
   return sources.filter(source => source.reminderDate && isActive(source,now) &&
