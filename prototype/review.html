@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NextStop · Opportunity review</title>
+<style>
+:root{color-scheme:light dark}body{font:1rem/1.5 system-ui;max-width:780px;margin:32px auto;padding:0 20px}h2{margin-bottom:8px}article{border:1px solid GrayText;border-radius:10px;margin:12px 0;padding:16px}button{font:inherit;padding:8px 12px}input{font:inherit;min-height:44px;margin:4px}button{min-height:44px}button:focus-visible,a:focus-visible{outline:3px solid Highlight;outline-offset:3px}
+</style>
+<main>
+<a href="index.html">Back to discovery</a>
+<h1><span data-brand>NextStop</span> opportunity review</h1>
+<form id="reviewer-login" hidden>
+<label>Local reviewer key <input name="key" type="password" required autocomplete="off"></label>
+<button type="submit">Unlock review</button>
+</form>
+<p id="reviewer-status" role="status"></p>
+<section id="reviewer-tools" hidden>
+<button id="reviewer-logout" type="button">Lock review</button>
+<p>Import a fictional feed to test verification. Approvals apply only to this preview.</p>
+<button id="import" type="button">Import next demo feed</button>
+<p id="collection-status"></p><p id="status" role="status"></p>
+<h2>Review queue</h2><section id="pending" aria-label="Listings awaiting review"></section>
+<h2>Approved in preview</h2><section id="approved" aria-label="Approved listings"></section>
+<h2>Official-source records</h2><p>Check the original source before approving an opportunity for Discovery.</p><p id="official-review-status" role="status"></p><section id="official-review" aria-label="Official-source records"></section><h2>Listing reports</h2><button id="refresh-reports" type="button">Refresh reports</button><p id="reports-status" role="status"></p><ul id="reports"></ul><h2>Review history</h2><ol id="history"></ol></section><section id="cloud-review" hidden aria-label="Supabase reviewer workspace">
+<h2>Import opportunities</h2>
+<form id="cloud-import"><label>Opportunity JSON array <textarea name="entries" required rows="5"></textarea></label><button type="submit">Queue for review</button></form>
+<h2>Listing reports</h2><section id="cloud-reports" aria-label="Listing reports"></section>
+<h2>Opportunities</h2><section id="cloud-opportunities" aria-label="Opportunities"></section>
+</section>
+</main>
+<script src="demo-feeds.js"></script><script src="brand.js"></script><script src="config.js"></script><script src="supabase.js"></script><script src="data.js"></script><script src="review.js"></script><script src="cloud-review.js"></script>
+</html>

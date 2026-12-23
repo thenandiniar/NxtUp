@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NextStop · Student Opportunity Tracker</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg:#fff; --surface:#fff; --subtle:#f5f7ff; --ink:#15264e; --muted:#4d5d78;
+  --line:#e0e6f3; --accent:#3457e8; --focus:#3457e8; --shadow:0 18px 52px #15264e13;
+}
+:root.dark {
+  color-scheme: dark;
+  --bg:#000000; --surface:#000000; --subtle:#000000; --ink:#f5f5f6; --muted:#b7bbc3;
+  --line:#2a2b2e; --accent:#9aabff; --focus:#b0bdff; --shadow:0 18px 52px #0005;
+}
+.dark .hero h1 span {color:#8198ff}
+.dark .burst {color:#8198ff}
+.dark .primary {background:#3457e8}
+.dark .primary:hover {background:#2949cf}
+.dark .cover {background:#000000;color:var(--ink);border:1px solid var(--line)}
+.dark .cover span {color:var(--ink)}
+.dark #results article {border-bottom:3px solid #3457e8}
+.dark .cover::before,.dark .cover::after {opacity:.55}
+*,*::before,*::after {box-sizing:border-box}
+html {scroll-behavior:smooth}
+body {margin:0;background:var(--bg);color:var(--ink);font:1rem/1.5 Arial,Helvetica,sans-serif}
+[hidden] {display:none!important}
+a {color:var(--accent);text-underline-offset:3px}
+a:hover {text-decoration-thickness:2px}
+button,input,select {min-height:44px;padding:8px 11px;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--ink);font:inherit;min-width:0}
+button {cursor:pointer;font-weight:700}
+button:hover {background:var(--subtle)}
+:focus-visible {outline:3px solid var(--focus);outline-offset:4px}
+.nav {max-width:840px;margin:22px auto 0;padding:7px 15px;display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:17px;box-shadow:var(--shadow)}
+.brand,.nav a,.footer a {display:inline-flex;align-items:center;gap:7px;min-height:44px;font-weight:700}
+.brand {font-size:23px;text-decoration:none;color:var(--ink)}
+.brand span {color:var(--accent)}
+.nav button {border-color:transparent}
+main {max-width:1110px;margin:auto;padding:0 18px}
+.hero {position:relative;text-align:center;padding:66px 0 44px}
+.hero h1 {font-size:clamp(2.65rem,7.3vw,6.4rem);letter-spacing:-.075em;line-height:.94;font-weight:900;margin:0}
+.hero h1 span {display:block;color:var(--accent)}
+.hero p {max-width:535px;font-size:17px;margin:22px auto 18px}
+.burst {position:absolute;top:50px;right:8%;width:clamp(36px,7vw,88px);color:var(--accent);pointer-events:none}
+.primary {display:inline-flex;gap:10px;align-items:center;min-height:46px;background:#3457e8;color:white;text-decoration:none;padding:10px 17px;border-radius:10px;font-weight:700}
+.primary:hover {background:#2949cf}
+.workspace {border:1px solid var(--line);border-radius:21px;background:var(--surface);box-shadow:var(--shadow);scroll-margin:18px}
+.workspace-head {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 15px;border-bottom:1px solid var(--line);padding:13px 19px}
+.workspace-head h2 {font-size:19px;margin:0}
+.workspace-head p {font-size:13px;margin:0}
+.workspace-grid {display:grid;grid-template-columns:218px minmax(0,1fr)}
+.sidebar {background:var(--subtle);border-right:1px solid var(--line);border-radius:0 0 0 21px;padding:15px}
+.sidebar>details+details {border-top:1px solid var(--line)}
+.workspace-body {padding:17px;min-width:0}
+h2 {font-size:1.19rem;line-height:1.2;margin:5px 0}
+p {margin:6px 0 12px;color:var(--muted)}
+label {display:grid;gap:4px;font-size:13px;font-weight:700;min-width:0}
+.toolbar {display:grid;grid-template-columns:minmax(145px,2fr) repeat(3,minmax(0,1fr));gap:9px;margin:0 0 9px}
+.sidebar .toolbar {grid-template-columns:minmax(0,1fr);margin-top:7px}
+.sidebar button {font-size:13px} #reminders-enabled {min-height:0;accent-color:#3457e8} #reminder-outbox {padding-left:19px;font-size:13px;overflow-wrap:anywhere}
+summary {cursor:pointer;min-height:44px;padding:10px 0;font-weight:700}
+.saved-filter {display:block;width:fit-content}
+.saved-filter span {display:flex;align-items:center;gap:7px;min-height:44px}
+.saved-filter input {width:18px;height:18px;min-height:0;accent-color:#3457e8}
+#official-opportunities {margin-bottom:18px} #official-cards {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,225px),1fr));gap:10px} #official-cards article {margin-top:3px} #official-cards.list,#official-cards.calendar {grid-template-columns:1fr} #official-cards a {display:inline-flex;align-items:center;min-height:44px;margin-right:12px} .dark #official-cards article {border-bottom:3px solid #3457e8} #count {font-size:14px;margin:6px 0 13px}
+#tracking-message:empty,#deadline-reminders:empty {display:none}
+.cards {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.list,.calendar {display:grid;gap:12px}
+article {border:1px solid var(--line);border-radius:13px;padding:12px;background:var(--surface);min-width:0;overflow-wrap:anywhere}
+article p {font-size:14px}
+article small {color:var(--accent);font-weight:700}
+article details {border-top:1px solid var(--line)}
+article button {font-size:13px;margin-top:5px}
+.calendar article {border-inline-start:4px solid var(--accent)}
+.cover {margin:-6px -6px 9px;aspect-ratio:2.25;position:relative;overflow:hidden;border-radius:8px;display:grid;place-items:center}
+.cover::before,.cover::after {content:"";position:absolute}
+.cover span {position:relative;z-index:1;font-size:13px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;text-align:center;padding:0 8px}
+.cover-0 {background:#8d9a61;color:#152821}
+.cover-0::before {height:145%;width:33%;border:2px solid #eef4d2;border-radius:50%;transform:rotate(35deg)}
+.cover-0::after {width:65%;height:1px;background:#eef4d2;transform:rotate(-20deg)}
+.cover-1 {background:#c7ddf8;color:#15264e}
+.cover-1::before {width:54%;height:59%;background:#edf4ff;border:1px solid #234992;transform:rotate(-12deg);box-shadow:7px 7px #799dcc}
+.cover-1::after {width:26%;height:22%;border-top:3px solid #3457e8;border-bottom:2px solid #3457e8;transform:translateY(-19px) rotate(-12deg)}
+.cover-2 {background:#f89b83;color:#55232c}
+.cover-2::before,.cover-2::after {width:36%;aspect-ratio:1;border:2px solid #a24a4c;border-radius:50%}
+.cover-2::before {transform:translate(-43%,-10%);background:#ffcd88}
+.cover-2::after {transform:translate(43%,15%);background:#ee817a}
+.footer {max-width:1110px;margin:16px auto 24px;padding:0 18px;font-size:13px}
+@media(max-width:900px) {
+  .nav {margin-inline:18px}
+  .cards {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .workspace-grid {grid-template-columns:174px minmax(0,1fr)}
+}
+@media(max-width:680px) {
+  .nav {margin:12px 13px 0;padding:5px 9px;gap:6px}
+  .nav a,.nav button {font-size:13px}
+  .nav .brand {font-size:20px}
+  main {padding:0 13px}
+  .hero {padding:56px 0 27px}
+  .hero h1 {font-size:clamp(2.35rem,9.4vw,4.2rem)}
+  .hero p {font-size:15px}
+  .burst {top:16px;right:7%;width:34px}
+  .workspace-grid {grid-template-columns:minmax(0,1fr)}
+  .sidebar {border-right:0;border-bottom:1px solid var(--line);border-radius:0;padding:0 12px}
+  .sidebar .toolbar,.toolbar {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .workspace-head,.workspace-body {padding:12px}
+  .cards {grid-template-columns:minmax(0,1fr)}
+  .cover {aspect-ratio:3}
+}
+@media(prefers-reduced-motion:reduce) {html {scroll-behavior:auto}}
+</style>
+<header class="nav">
+  <a class="brand" href="#top"><span aria-hidden="true">✳</span> <b data-brand>NextStop</b></a>
+  <a href="review.html">Demo review</a>
+  <button id="theme" type="button" aria-pressed="false">Dark mode</button>
+</header>
+<main id="top">
+<section class="hero" aria-labelledby="hero-title">
+  <h1 id="hero-title">Find your next <span>opportunity.</span></h1>
+  <svg class="burst" viewBox="0 0 100 106" aria-hidden="true"><path fill="currentColor" d="M55 1 60 35 84 14 75 42 99 40 78 57 93 78 64 73 57 105 46 75 21 92 32 65 1 59 32 49 15 24 43 37Z"/></svg>
+  <p>Explore internships, scholarships, hackathons, and more for college students across India. Check eligibility and track what you apply for.</p>
+  <a class="primary" href="#discovery" data-discovery>Explore opportunities <span aria-hidden="true">↗</span></a>
+</section>
+<section class="workspace" id="discovery" tabindex="-1" aria-labelledby="discovery-title">
+  <header class="workspace-head">
+    <h2 id="discovery-title">Opportunity workspace</h2>
+    <p id="catalog-mode">Demo listings with sample deadlines and official program links.</p>
+  </header>
+  <div class="workspace-grid">
+    <aside class="sidebar" aria-label="Account and eligibility">
+<details id="account-panel" hidden><summary id="account-heading">Local demo account</summary>
+<form id="cloud-auth" class="toolbar" hidden>
+  <label>Email<input type="email" name="email" autocomplete="email" required></label>
+  <button type="submit">Email me a sign-in link</button>
+  <button type="button" id="google-auth" hidden>Continue with Google</button>
+</form>
+<button type="button" id="import-local" hidden>Import my locally saved data</button>
+<form id="account-form" class="toolbar">
+<label>Demo username<input name="name" required pattern="[a-z0-9_\-]{3,24}" autocomplete="username"></label>
+<label>Demo passphrase<input name="password" type="password" required minlength="12" maxlength="128" autocomplete="current-password"></label>
+<button name="action" value="login">Sign in</button><button name="action" value="register">Create demo account</button>
+</form><button type="button" id="logout" hidden>Sign out</button>
+<p id="account-message" role="status"></p>
+<section id="reminder-settings" hidden aria-label="Demo reminders">
+  <label><span><input type="checkbox" id="reminders-enabled"> Prepare deadline emails</span></label>
+  <p>Demo emails stay in this local outbox.</p>
+  <button id="refresh-outbox" type="button">Refresh outbox</button>
+  <p id="outbox-status" role="status"></p>
+  <ul id="reminder-outbox"></ul>
+</section></details>
+
+<details><summary>Check eligibility with a sample profile</summary><div class="toolbar"><label>Degree<select id="degree"><option value="">Choose a degree</option><option>BTech</option><option>BSc</option><option>BA</option><option>BCom</option><option>Other</option></select></label><label>Academic year<select id="academic-year"><option value="">Choose a year</option><option value="1">First</option><option value="2">Second</option><option value="3">Third</option><option value="4">Fourth or later</option></select></label><label>Branch<select id="branch"><option value="">Choose a branch</option><option value="computing">Computing</option><option value="engineering">Other engineering</option><option value="science">Science</option><option value="humanities">Humanities or social sciences</option><option value="commerce">Commerce or business</option><option value="other">Other</option></select></label><label>CGPA out of 10<input id="cgpa" type="number" min="0" max="10" step="0.01"></label></div><p>These optional values stay on this page. Requirements are fictional.</p></details></aside><div class="workspace-body"><div class="toolbar"><label>Search<input id="query" type="search" placeholder="Try scholarships or Python"></label><label>Category<select id="category"><option value="">All categories</option></select></label><label>View<select id="view"><option value="cards">Cards</option><option value="list">List</option><option value="calendar">Calendar</option></select></label><label>Cost<select id="cost"><option value="">Any cost</option><option>Free</option><option>Varies</option></select></label></div>
+<label class="saved-filter"><span><input id="saved-only" type="checkbox"> Saved only</span></label><section id="deadline-reminders" aria-label="Upcoming saved deadlines"></section><p id="tracking-message" role="status"></p><section id="official-opportunities" aria-labelledby="official-title" hidden><h2 id="official-title">Verified opportunities</h2><div id="official-cards"></div></section><p id="count" role="status"></p><section id="results" aria-label="Opportunities"></section>
+</div></div></section></main><footer class="footer"><a href="#top">Back to top</a></footer><script src="brand.js"></script><script src="config.js"></script><script src="supabase.js"></script><script src="data.js"></script><script src="app.js"></script></html>

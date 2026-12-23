@@ -1,0 +1,364 @@
+[
+  {
+    "id": "niti-internship",
+    "title": "NITI Aayog Internship Scheme",
+    "category": "Internships",
+    "description": "Explore public policy, research and government programmes through internships with NITI Aayog.",
+    "eligibility": "Open to eligible undergraduate, postgraduate and research students. Check academic thresholds in the official guidelines.",
+    "timing": "Recurring window: 1–10 of each month. Apply two to six months before the intended internship month.",
+    "applicationUrl": "https://workforindia.niti.gov.in/internadmin/InternshipEntry/homepage.aspx",
+    "timelineUrl": "https://www.niti.gov.in/hi/work-niti/opportunities",
+    "eligibilityUrl": "https://www.niti.gov.in/sites/default/files/2023-01/NITI_Internship_Guidelines_17012023.pdf",
+    "version": "2026-12-22-source-review-1"
+  },
+  {
+    "id": "nex-verse-2027",
+    "title": "NEX VERSE · MLH Hack Day",
+    "category": "Hackathons",
+    "description": "An in-person Hack Day hosted at IEM Salt Lake, Kolkata.",
+    "eligibility": "Open to university students. Check registration and entry requirements on the organizer’s page.",
+    "timing": "Event: 9 January 2027. Check the organizer page for registration availability.",
+    "deadline": "2027-01-10T00:00:00+05:30",
+    "applicationUrl": "https://events.mlh.com/events/16004-nex-verse",
+    "timelineUrl": "https://events.mlh.com/events/16004-nex-verse",
+    "version": "2026-12-22-source-review-1"
+  },
+  {
+    "id": "hacktu-8",
+    "title": "HackTU 8.0",
+    "category": "Hackathons",
+    "description": "A student hackathon at Thapar Institute in Patiala.",
+    "eligibility": "Students pursuing a college degree can participate. The organizer lists teams of 3–5.",
+    "timing": "Event: 6–7 February 2027. Check the official site for application status.",
+    "deadline": "2027-02-08T00:00:00+05:30",
+    "applicationUrl": "https://hacktu.ccstiet.com/",
+    "timelineUrl": "https://hacktu.ccstiet.com/",
+    "version": "2026-12-22-source-review-1"
+  },
+  {
+    "id": "pm-usp-csss-2026",
+    "title": "PM-USP Central Sector Scholarship",
+    "category": "Scholarships",
+    "description": "Merit-based Government of India scholarship for eligible college and university students.",
+    "eligibility": "Fresh applicants should check the Class XII percentile threshold, family income limit and other conditions in the scheme guidelines.",
+    "timing": "National Scholarship Portal lists 31 December 2026 as the student deadline for fresh and renewal applications.",
+    "deadline": "2027-01-01T00:00:00+05:30",
+    "applicationUrl": "https://scholarships.gov.in/",
+    "timelineUrl": "https://scholarships.gov.in/",
+    "eligibilityUrl": "https://www.education.gov.in/sites/upload_files/mhrd/files/upload_document/PM_USP_CSSS_guidelines.pdf",
+    "version": "2026-12-22-source-review-1"
+  },
+  {
+    "id": "nptel-certification",
+    "title": "NPTEL course certification",
+    "category": "Certifications",
+    "description": "Study online with NPTEL and register separately for an optional certification exam.",
+    "eligibility": "Course learning is free. Certification exams have fees and course-specific requirements.",
+    "timing": "Course enrolment and exam registration dates vary by course.",
+    "applicationUrl": "https://onlinecourses.nptel.ac.in/e-learning",
+    "eligibilityUrl": "https://www.nptel.ac.in/faq",
+    "version": "2026-12-22-source-review-1"
+  },
+  {
+    "id": "women-techmakers",
+    "title": "Women Techmakers at Technovation",
+    "category": "Women in tech",
+    "description": "A global technology community with professional development and event invitations.",
+    "eligibility": "Review membership and programme-specific requirements on Technovation’s site.",
+    "timing": "Community resource. Individual programmes and events set their own dates.",
+    "applicationUrl": "https://www.technovation.org/women-techmakers",
+    "version": "2026-12-22-source-review-1"
+  },
+  {
+    "id": "github-student-pack",
+    "title": "GitHub Student Developer Pack",
+    "category": "Student benefits",
+    "description": "Developer tools and partner benefits for verified students.",
+    "eligibility": "Applicants must verify current student status and meet GitHub’s age and eligibility rules.",
+    "timing": "Apply for student verification online. Individual partner offers can have separate terms.",
+    "applicationUrl": "https://education.github.com/pack",
+    "eligibilityUrl": "https://docs.github.com/en/education/about-github-education/github-education-for-students/github-terms-and-conditions-for-the-student-developer-pack",
+    "version": "2026-12-22-source-review-1"
+  },
+  {
+    "id": "google-ai-studio",
+    "title": "Google AI Studio",
+    "category": "AI tools",
+    "description": "Prototype with Gemini in a browser and explore selected models on the free tier.",
+    "eligibility": "Availability, terms, quotas and model access vary. Review the current product and region rules.",
+    "timing": "Tool resource. The free tier has limits, and paid options are separate.",
+    "applicationUrl": "https://aistudio.google.com/",
+    "eligibilityUrl": "https://ai.google.dev/gemini-api/docs/pricing",
+    "version": "2026-12-22-source-review-1"
+  },
+  {
+    "id": "kaggle-learn",
+    "title": "Kaggle Learn",
+    "category": "Learning resources",
+    "description": "Self-paced hands-on courses in Python, data analysis and machine learning.",
+    "eligibility": "Choose a course based on your experience. Introductory options are available.",
+    "timing": "Self-paced resource. No application deadline.",
+    "applicationUrl": "https://www.kaggle.com/learn",
+    "version": "2026-12-22-source-review-1"
+  },
+  {
+    "id": "erasmus-mundus-masters",
+    "title": "Erasmus Mundus Joint Masters",
+    "category": "Global opportunities",
+    "description": "Apply to international joint master’s programmes, some of which offer scholarships.",
+    "eligibility": "Typically requires a bachelor’s degree or final-year status with graduation before the programme starts. Check each programme.",
+    "timing": "Most programmes take applications from October to January. The course sets its own deadline.",
+    "applicationUrl": "https://erasmus-plus.ec.europa.eu/opportunities/individuals/students/erasmus-mundus-joint-masters",
+    "version": "2026-12-22-source-review-1"
+  },
+  {
+    "id": "ieee-conferences",
+    "title": "IEEE conference and events directory",
+    "category": "Events",
+    "description": "Find IEEE conferences by location, dates and technical interests.",
+    "eligibility": "Registration, student rates and paper requirements vary by organizer.",
+    "timing": "Event directory. Open a specific event for its dates and fees.",
+    "applicationUrl": "https://events.ieee.org/search-ieee-conferences/",
+    "version": "2026-12-22-source-review-1"
+  },
+  {
+    "id": "startup-india-maarg",
+    "title": "Startup India MAARG mentorship",
+    "category": "Startup programs",
+    "description": "Startup India’s platform for matching eligible startups with mentors.",
+    "eligibility": "Intended for startups. Check the registration guide and eligibility on the official portal.",
+    "timing": "Programme resource. Check the portal for application availability.",
+    "applicationUrl": "https://maarg.startupindia.gov.in/",
+    "version": "2026-12-22-source-review-1"
+  },
+  {
+    "id": "isro-internship",
+    "title": "ISRO Internship Scheme",
+    "category": "Internships",
+    "organization": "Indian Space Research Organisation",
+    "description": "Science and technology internships at participating ISRO centres.",
+    "eligibility": "Indian citizens studying science or technology at an eligible institution or who recently graduated. See the official marks and centre requirements.",
+    "applicationUrl": "https://www.isro.gov.in/InternshipAndProjects.html",
+    "version": "2026-12-22-source-review-1"
+  },
+  {
+    "id": "mitacs-globalink",
+    "title": "Mitacs Globalink Research Internship",
+    "category": "Internships",
+    "organization": "Mitacs",
+    "description": "Research placements with Canadian universities for eligible international undergraduates.",
+    "eligibility": "Applicants must be enrolled at an eligible institution in a participating country. Check the current list.",
+    "applicationUrl": "https://www.mitacs.ca/our-programs/globalink-research-internship-students/",
+    "version": "2026-12-22-source-review-1"
+  },
+  {
+    "id": "hackmit",
+    "title": "HackMIT",
+    "category": "Hackathons",
+    "organization": "HackMIT",
+    "description": "Student hackathon at MIT.",
+    "eligibility": "Confirm student eligibility, application dates and attendance requirements for the current edition.",
+    "applicationUrl": "https://hackmit.org/",
+    "version": "2026-12-22-source-review-1"
+  },
+  {
+    "id": "daad-database",
+    "title": "DAAD scholarship database",
+    "category": "Scholarships",
+    "organization": "DAAD",
+    "description": "Find funding opportunities for study and research in Germany.",
+    "eligibility": "Filter by country of origin and education level, then check the specific award requirements.",
+    "applicationUrl": "https://www2.daad.de/deutschland/stipendium/datenbank/en/21148-scholarship-database/",
+    "version": "2026-12-22-source-review-1"
+  },
+  {
+    "id": "chevening-india",
+    "title": "Chevening Scholarships for India",
+    "category": "Scholarships",
+    "organization": "Chevening",
+    "description": "Scholarships for eligible applicants pursuing a master’s degree in the UK.",
+    "eligibility": "Check country rules, degree, work experience and application requirements. The provider posts application windows.",
+    "applicationUrl": "https://www.chevening.org/scholarship/india/",
+    "version": "2026-12-22-source-review-1"
+  },
+  {
+    "id": "microsoft-credentials",
+    "title": "Microsoft Learn Credentials",
+    "category": "Certifications",
+    "organization": "Microsoft",
+    "description": "Browse role-based certifications and Applied Skills credentials.",
+    "eligibility": "Check individual exam, assessment and certification requirements. Fees vary.",
+    "applicationUrl": "https://learn.microsoft.com/en-us/credentials/",
+    "version": "2026-12-22-source-review-1"
+  },
+  {
+    "id": "cisco-networking-academy",
+    "title": "Cisco Networking Academy",
+    "category": "Certifications",
+    "organization": "Cisco",
+    "description": "Find networking, programming and technology training and certification pathways.",
+    "eligibility": "Course prerequisites and certification fees depend on the programme.",
+    "applicationUrl": "https://www.netacad.com/",
+    "version": "2026-12-22-source-review-1"
+  },
+  {
+    "id": "anitab-membership",
+    "title": "AnitaB.org Membership",
+    "category": "Women in tech",
+    "organization": "AnitaB.org",
+    "description": "A technology community with career resources and events.",
+    "eligibility": "Check membership terms. A free Essential tier is available, with optional paid tiers.",
+    "applicationUrl": "https://www.anitab.org/membership",
+    "version": "2026-12-22-source-review-1"
+  },
+  {
+    "id": "rewriting-the-code",
+    "title": "Rewriting the Code",
+    "category": "Women in tech",
+    "organization": "Rewriting the Code",
+    "description": "A community and career resources for women in technology.",
+    "eligibility": "Check the student and early-career membership requirements.",
+    "applicationUrl": "https://rewritingthecode.org/",
+    "version": "2026-12-22-source-review-1"
+  },
+  {
+    "id": "outreachy",
+    "title": "Outreachy Internships",
+    "category": "Open source",
+    "organization": "Outreachy",
+    "description": "Remote, paid internships with open source communities.",
+    "eligibility": "Review the round’s requirements for underrepresentation, availability, and eligibility before applying.",
+    "applicationUrl": "https://www.outreachy.org/",
+    "version": "2026-12-22-source-review-1"
+  },
+  {
+    "id": "lfx-mentorship",
+    "title": "LFX Mentorship",
+    "category": "Open source",
+    "organization": "Linux Foundation",
+    "description": "Contribute to open source projects with experienced mentors.",
+    "eligibility": "Applicants generally must be 18 or older. Individual projects list skills, term dates and stipend details.",
+    "applicationUrl": "https://mentorship.linuxfoundation.org/",
+    "version": "2026-12-22-source-review-1"
+  },
+  {
+    "id": "jetbrains-student",
+    "title": "JetBrains Student Pack",
+    "category": "Student benefits",
+    "organization": "JetBrains",
+    "description": "Educational access to JetBrains developer tools.",
+    "eligibility": "Verify eligible student status and follow educational-use terms.",
+    "applicationUrl": "https://www.jetbrains.com/academy/student-pack/",
+    "version": "2026-12-22-source-review-1"
+  },
+  {
+    "id": "azure-for-students",
+    "title": "Azure for Students",
+    "category": "Student benefits",
+    "organization": "Microsoft",
+    "description": "Azure educational benefits for eligible students.",
+    "eligibility": "Verify your student status and review age, region, credit limits and service terms.",
+    "applicationUrl": "https://azure.microsoft.com/en-us/free/students/",
+    "version": "2026-12-22-source-review-1"
+  },
+  {
+    "id": "hugging-face-spaces",
+    "title": "Hugging Face Spaces",
+    "category": "AI tools",
+    "organization": "Hugging Face",
+    "description": "Explore community AI demos and build a Space.",
+    "eligibility": "Review hosting limits and the terms for each demo. Paid hardware is optional.",
+    "applicationUrl": "https://huggingface.co/spaces",
+    "version": "2026-12-22-source-review-1"
+  },
+  {
+    "id": "ollama",
+    "title": "Ollama",
+    "category": "AI tools",
+    "organization": "Ollama",
+    "description": "Run supported AI models on your own computer.",
+    "eligibility": "Check hardware requirements and individual model licences.",
+    "applicationUrl": "https://ollama.com/",
+    "version": "2026-12-22-source-review-1"
+  },
+  {
+    "id": "harvard-cs50x",
+    "title": "Harvard CS50x",
+    "category": "Learning resources",
+    "organization": "Harvard University",
+    "description": "Open course in computer science and programming.",
+    "eligibility": "Study through OpenCourseWare. Review course details for assessment and certificate options.",
+    "applicationUrl": "https://cs50.harvard.edu/x/",
+    "version": "2026-12-22-source-review-1"
+  },
+  {
+    "id": "mit-opencourseware",
+    "title": "MIT OpenCourseWare",
+    "category": "Learning resources",
+    "organization": "MIT",
+    "description": "Free access to materials from MIT courses.",
+    "eligibility": "Browse by subject and select a course suited to your background.",
+    "applicationUrl": "https://ocw.mit.edu/",
+    "version": "2026-12-22-source-review-1"
+  },
+  {
+    "id": "fulbright-nehru",
+    "title": "Fulbright-Nehru Master’s Fellowships",
+    "category": "Global opportunities",
+    "organization": "USIEF",
+    "description": "Fellowships for eligible Indian applicants pursuing graduate study in the US.",
+    "eligibility": "Check academic degree, work experience and approved fields on the official cycle page.",
+    "applicationUrl": "https://www.usief.org.in/fulbright-nehru-masters-fellowships/",
+    "version": "2026-12-22-source-review-1"
+  },
+  {
+    "id": "mext-india",
+    "title": "MEXT Scholarships for India",
+    "category": "Global opportunities",
+    "organization": "Embassy of Japan in India",
+    "description": "Japanese government scholarships for several levels of study.",
+    "eligibility": "Eligibility and application windows differ by programme and consular jurisdiction.",
+    "applicationUrl": "https://www.in.emb-japan.go.jp/Education/japanese_government_scholarships.html",
+    "version": "2026-12-22-source-review-1"
+  },
+  {
+    "id": "google-developer-groups",
+    "title": "Google Developer Groups Events",
+    "category": "Events",
+    "organization": "Google Developer Groups",
+    "description": "Find developer talks and workshops hosted by local chapters.",
+    "eligibility": "Check the event page for registration, audience and venue.",
+    "applicationUrl": "https://gdg.community.dev/",
+    "version": "2026-12-22-source-review-1"
+  },
+  {
+    "id": "technovation-events",
+    "title": "Technovation Events",
+    "category": "Events",
+    "organization": "Technovation",
+    "description": "Find workshops and community events from Technovation.",
+    "eligibility": "Event access and registration vary by session.",
+    "applicationUrl": "https://luma.com/technovation",
+    "version": "2026-12-22-source-review-1"
+  },
+  {
+    "id": "atal-incubation-centres",
+    "title": "Atal Incubation Centre Directory",
+    "category": "Startup programs",
+    "organization": "Atal Innovation Mission",
+    "description": "Find incubators that support startups across India.",
+    "eligibility": "Contact the relevant centre about its cohort requirements and intake.",
+    "applicationUrl": "https://aim.gov.in/selected-atal.php",
+    "version": "2026-12-22-source-review-1"
+  },
+  {
+    "id": "dpiit-startup-recognition",
+    "title": "DPIIT Startup Recognition",
+    "category": "Startup programs",
+    "organization": "Startup India",
+    "description": "Recognition route for eligible Indian startups through Startup India.",
+    "eligibility": "Review current entity, age, turnover and innovation criteria.",
+    "applicationUrl": "https://www.startupindia.gov.in/santhali/content/sih/en/startupgov/startup_recognition_page.html",
+    "version": "2026-12-22-source-review-1"
+  }
+]

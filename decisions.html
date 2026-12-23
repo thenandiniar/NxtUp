@@ -1,0 +1,53 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Student Opportunity Tracker | Launch choices</title>
+<style>
+:root{color-scheme:light dark;--accent:light-dark(#17584b,#a2ead4)}body{font:16px/1.5 system-ui;max-width:820px;margin:32px auto;padding:0 18px}h1{line-height:1.15}small,legend,b{color:var(--accent);font-weight:700}fieldset{border:1px solid #89979070;border-radius:14px;padding:16px;margin:22px 0}label,button{display:inline-block;cursor:pointer;border:1px solid #89979070;border-radius:10px;padding:10px;margin:3px;font:inherit}label:has(:checked),button{background:#176653;color:white}textarea{box-sizing:border-box;width:100%;font:inherit;padding:12px}input{accent-color:#205c51}
+</style>
+<small>PROJECT NEXTSTOP / 03</small><h1>Launch choices</h1>
+<p>Choose one or more per question. ★ marks a suggestion. Nothing is selected for you. Copy your answers before closing this tab.</p>
+<form id="choices"></form><h2 id="progress"></h2>
+<textarea id="summary" readonly aria-label="Answers"></textarea>
+<button id="copy">Copy answers for Codex</button> <span id="status" role="status"></span>
+<script>
+const rows=[
+'First visit|Landing page|Browse directly|Search, highlights and categories ★|Onboarding',
+'Filters|Degree and branch|Academic year|CGPA|Location|Online, offline or hybrid|Free or paid|Stipend and prizes|Deadline|Experience|Category and skills|All ★',
+'Eligibility|Yes or no|Percentage|Eligible, potential, ineligible or unknown|Four results with reasons ★',
+'Paid listings|Free only|Free first with fees shown ★|Equal priority|Paid later',
+'Sign-in|Google|Email and password|GitHub|Google and email ★|All three',
+'Dashboard|Recommendations|Deadlines|Saved|Progress|New listings|Weekly summary|Eligibility matches|All ★',
+'Sharing|WhatsApp|LinkedIn|Telegram|Copy link|Download card|All ★',
+'Tracker|Saved|Planning|Applied|Under review|Shortlisted|Selected|Rejected|Notes|All ★',
+'Verification|Official links|Admin review|Last verified date|Reports|Broken link checks|All ★',
+'Reminder timing|7 days|3 days|1 day|Deadline day|Customizable ★',
+'Navigation|Top bar|Left sidebar|Mobile bottom bar|Desktop sidebar and mobile bottom bar ★|Wait for references',
+'Verified listing target|50|100 ★|250|500|1,000+',
+'Build order|Frontend first|Backend first|One working feature at a time ★|Full design first|Codex decides'
+];
+const form=document.querySelector('form'),out=document.querySelector('textarea');
+rows.forEach((row,i)=>{
+ const [title,...opts]=row.split('|'),n=i+23;
+ const group=document.createElement('fieldset');
+ group.innerHTML='<legend>'+n+'. '+title+'</legend>';
+ opts.forEach((x,j)=>{
+ const letter=String.fromCharCode(65+j);
+ group.innerHTML+='<label><input type="'+([24,28,29,30,31,32].includes(n)?'checkbox':'radio')+'" name="q'+n+'" value="'+letter+'"> '+letter+' · '+x+'</label>';
+ });
+ form.append(group);
+});
+function update(){
+ const answers=Array.from(form.querySelectorAll('fieldset'),(g,i)=>{
+ const v=Array.from(g.querySelectorAll(':checked'),el=>el.value).join('');
+ return v?(23+i)+v:'';
+ }).filter(Boolean);
+ document.querySelector('#progress').textContent=answers.length+' of 13 answered';
+ out.value=answers.join(', ');
+ document.querySelector('#status').textContent='';
+}
+form.onchange=update;update();
+document.querySelector('#copy').onclick=async()=>{
+ if(!out.value)return;
+ const msg=document.querySelector('#status');
+ try{await navigator.clipboard.writeText(out.value);msg.textContent='Copied'}catch{out.select();msg.textContent='Press Ctrl+C to copy'}
+};
+</script></html>
