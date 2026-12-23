@@ -480,8 +480,12 @@ function renderOfficialOpportunities() {
     const details = document.createElement('p');
     details.textContent = entry.description + ' ' + entry.eligibility;
     const dates = document.createElement('p');
-    dates.textContent = entry.timing || 'Applications: ' + officialDate.format(new Date(entry.opens)) +
-      ' to ' + officialDate.format(new Date(entry.deadline)) + ' IST.';
+    const hasOpening = entry.opens && Number.isFinite(Date.parse(entry.opens));
+    const hasDeadline = entry.deadline && Number.isFinite(Date.parse(entry.deadline));
+    dates.textContent = entry.timing || (hasDeadline
+      ? (hasOpening ? 'Applications: ' + officialDate.format(new Date(entry.opens)) + ' to ' : 'Application deadline: ') +
+        officialDate.format(new Date(entry.deadline)) + ' IST.'
+      : 'See the official website for availability.');
     card.append(categoryLabel,heading,details,dates);
     const eligibility = officialEligibility(entry);
     if (eligibility) card.append(eligibility);
