@@ -78,7 +78,7 @@
     if ((options.method || 'GET') !== 'GET') return respond({error:'This feature is not available yet.'},503);
     if (route === '/api/demo-review') return respond({records:[]});
     if (route !== '/api/official-sources') return respond({},404);
-    const response = await fetch('/catalog.json');
+    const response = await fetch('catalog.json');
     if (!response.ok) return respond({},response.status);
     return respond((await response.json()).filter(row => !row.deadline || Date.parse(row.deadline) > Date.now()));
   }

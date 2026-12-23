@@ -31,7 +31,7 @@ test('guest data serves the published catalog, drops past deadlines and refuses 
   const rows = [...publicCatalog(),{id:'past',deadline:'2020-01-01T00:00:00Z'}];
   assert.equal(rows.length,37);
   const context = {NxtUpConfig:{guest:true},Response,URL,console,fetch:async url => {
-    assert.equal(url,'/catalog.json');
+    assert.equal(url,'catalog.json');
     return new Response(JSON.stringify(rows));
   }};
   vm.runInNewContext(read('data.js'),context);
@@ -39,6 +39,17 @@ test('guest data serves the published catalog, drops past deadlines and refuses 
   assert.ok(listed.length >= 34);
   assert.ok(!listed.some(row => row.id === 'past'));
   assert.equal((await context.nxtupData.request('/api/legal',{method:'POST'})).status,503);
+});
+
+test('GitHub Pages build works from a project subpath',() => {
+  const {execFileSync} = require('node:child_process');
+  execFileSync(process.execPath,[path.join(__dirname,'../scripts/build.cjs')]);
+  const pages = path.join(__dirname,'../dist/pages');
+  for (const name of fs.readdirSync(pages).filter(file => file.endsWith('.html')))
+    assert.doesNotMatch(fs.readFileSync(path.join(pages,name),'utf8'),/(?:href|src)="\//,name);
+  assert.match(fs.readFileSync(path.join(pages,'config.js'),'utf8'),/"guest":true/);
+  assert.equal(JSON.parse(fs.readFileSync(path.join(pages,'manifest.json'),'utf8')).start_url,'./');
+  assert.ok(!fs.existsSync(path.join(pages,'review.html')));
 });
 
 test('the app does not gate the catalog or accounts on plain HTTP',() => {
