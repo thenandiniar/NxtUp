@@ -31,6 +31,7 @@ ASSET_OVERLAYS = ASSET_LIBRARY / "assets" / "overlays"
 ASSET_MOTION = ASSET_LIBRARY / "assets" / "motion"
 ASSET_FONTS = ASSET_LIBRARY / "assets" / "fonts"
 ASSET_BACKGROUNDS = ASSET_LIBRARY / "assets" / "backgrounds"
+ASSET_AUDIO = ASSET_LIBRARY / "assets" / "audio"
 
 # Ensure directories exist
 for d in [AUDIO_DIR, OUTPUT_DIR, ASSETS_DIR, FONTS_DIR]:

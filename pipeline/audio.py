@@ -15,9 +15,15 @@ from typing import Optional
 
 import numpy as np
 
-from pipeline.config import AUDIO_DIR, OUTPUT_DIR, MUSIC_VOLUME_DB
+from pipeline.config import AUDIO_DIR, OUTPUT_DIR, MUSIC_VOLUME_DB, ASSET_LIBRARY
 
 DEFAULT_AMBIENT_PATH = AUDIO_DIR / "default_ambient.mp3"
+
+# SFX from asset library (read-only)
+ASSET_SFX_DIR = ASSET_LIBRARY / "assets" / "audio"
+SFX_WHOOSH = ASSET_SFX_DIR / "sfx_whoosh.wav"
+SFX_IMPACT = ASSET_SFX_DIR / "sfx_impact.wav"
+SFX_POP = ASSET_SFX_DIR / "sfx_pop.wav"
 
 
 def find_user_music() -> Optional[Path]:
@@ -169,3 +175,70 @@ def loop_audio_to_duration(audio_path: Path, target_duration: float, output_path
     except (subprocess.CalledProcessError, FileNotFoundError, subprocess.TimeoutExpired):
         print(f"  [AUDIO] Could not loop audio, using original")
         return audio_path
+
+
+# ---------------------------------------------------------------------------
+# SFX Management
+# ---------------------------------------------------------------------------
+
+def get_sfx(sfx_type: str = "whoosh") -> Optional[Path]:
+    """Get an SFX file from the asset library."""
+    sfx_map = {
+        "whoosh": SFX_WHOOSH,
+        "impact": SFX_IMPACT,
+        "pop": SFX_POP,
+    }
+    path = sfx_map.get(sfx_type)
+    if path and path.exists():
+        return path
+    return None
+
+
+def generate_transition_sfx(
+    output_path: Path,
+    duration: float = 0.5,
+    sfx_type: str = "whoosh",
+) -> Path:
+    """
+    Generate a transition SFX if asset library file is missing.
+    Creates a sweep/whoosh sound using numpy.
+    """
+    if output_path.exists():
+        return output_path
+
+    sample_rate = 44100
+    num_samples = int(duration * sample_rate)
+    t = np.linspace(0, duration, num_samples, endpoint=False)
+
+    if sfx_type == "whoosh":
+        # Frequency sweep from low to high (whoosh effect)
+        freq_start, freq_end = 200, 2000
+        freq = freq_start + (freq_end - freq_start) * (t / duration)
+        signal = 0.3 * np.sin(2 * np.pi * freq * t)
+        # Add noise for airiness
+        signal += 0.1 * np.random.randn(num_samples)
+        # Amplitude envelope: quick attack, slow decay
+        envelope = np.exp(-3 * t / duration)
+        signal *= envelope
+    elif sfx_type == "impact":
+        # Low frequency boom with decay
+        signal = 0.5 * np.sin(2 * np.pi * 60 * t) * np.exp(-5 * t)
+        signal += 0.2 * np.random.randn(num_samples) * np.exp(-8 * t)
+    elif sfx_type == "pop":
+        # Short pop sound
+        signal = 0.4 * np.sin(2 * np.pi * 800 * t) * np.exp(-20 * t)
+        signal += 0.15 * np.sin(2 * np.pi * 1200 * t) * np.exp(-15 * t)
+    else:
+        signal = np.zeros(num_samples)
+
+    signal = signal / np.max(np.abs(signal)) * 0.8
+    audio_int16 = (signal * 32767).astype(np.int16)
+
+    wav_output = output_path.with_suffix(".wav")
+    with wave.open(str(wav_output), "w") as wf:
+        wf.setnchannels(1)
+        wf.setsampwidth(2)
+        wf.setframerate(sample_rate)
+        wf.writeframes(audio_int16.tobytes())
+
+    return wav_output

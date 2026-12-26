@@ -13,7 +13,7 @@ from typing import Optional
 
 from pipeline.config import (
     OUTPUT_DIR, LANDSCAPE_WIDTH, LANDSCAPE_HEIGHT, FPS,
-    MUSIC_VOLUME_DB, NARRATION_VOLUME_DB
+    MUSIC_VOLUME_DB, NARRATION_VOLUME_DB, ASSET_FONTS
 )
 
 
@@ -272,11 +272,24 @@ def _render_with_ffmpeg(
             str(output_path)
         ]
 
-    # Try with subtitles first
+    # Try with subtitles first — use font directory from asset library
     if subtitle_filter:
+        font_dir = str(ASSET_FONTS).replace("\\", "/") if ASSET_FONTS.exists() else ""
+        # Add fontsdir option to ASS filter
+        sub_filter_with_fonts = subtitle_filter
+        if font_dir:
+            sub_filter_with_fonts = subtitle_filter.replace(
+                "ass='", f"ass='{font_dir}:"
+            ).replace("':", "'")
+        # Actually, simpler: just set ASS default font dir via env
+        env = os.environ.copy()
+        if ASSET_FONTS.exists():
+            env["FONTCONFIG_PATH"] = str(ASSET_FONTS)
+
         try:
-            subprocess.run(_build_cmd(subtitle_filter), capture_output=True, check=True, timeout=900)
+            subprocess.run(_build_cmd(subtitle_filter), capture_output=True, check=True, timeout=900, env=env)
             print(f"  [RENDER] Video with subtitles rendered")
+            _add_sfx_to_video(output_path, scenes, transcript)
             return output_path
         except subprocess.CalledProcessError as e:
             print(f"  [RENDER] Subtitle burn failed (exit {e.returncode}), retrying without subtitles...")
@@ -284,6 +297,7 @@ def _render_with_ffmpeg(
     # Fallback: render without subtitles
     subprocess.run(_build_cmd(vf_base), capture_output=True, check=True, timeout=900)
     print(f"  [RENDER] Video rendered (no subtitle burn)")
+    _add_sfx_to_video(output_path, scenes, transcript)
 
     # Cleanup temp files
     import shutil
@@ -444,3 +458,96 @@ def _get_audio_duration(audio_path: Path) -> float:
         return float(result.stdout.strip())
     except (subprocess.CalledProcessError, ValueError, FileNotFoundError):
         return 60.0
+
+
+def _add_sfx_to_video(video_path: Path, scenes: list[dict], transcript: dict):
+    """
+    Add SFX at scene transitions: whoosh between scenes, impact at dramatic moments.
+    Modifies the video in-place by creating a temp file and replacing.
+    """
+    from pipeline.audio import get_sfx, generate_transition_sfx
+
+    whoosh_sfx = get_sfx("whoosh")
+    impact_sfx = get_sfx("impact")
+
+    if not whoosh_sfx and not impact_sfx:
+        # Generate fallback SFX
+        whoosh_sfx = generate_transition_sfx(OUTPUT_DIR / "sfx_whoosh.wav", 0.5, "whoosh")
+        impact_sfx = generate_transition_sfx(OUTPUT_DIR / "sfx_impact.wav", 0.8, "impact")
+
+    # Calculate scene transition times from transcript
+    transition_times = []
+    if transcript.get("segments"):
+        for i, seg in enumerate(transcript["segments"]):
+            if i > 0:  # Skip first scene
+                transition_times.append(seg["start"])
+
+    if not transition_times:
+        # Fallback: estimate from scene count
+        total_dur = _get_audio_duration(video_path)
+        num_scenes = len(scenes)
+        if num_scenes > 1:
+            spacing = total_dur / num_scenes
+            transition_times = [spacing * i for i in range(1, num_scenes)]
+
+    if not transition_times:
+        return
+
+    # Build FFmpeg command to overlay SFX at transition points
+    temp_output = video_path.with_suffix(".temp_sfx.mp4")
+
+    # Build filter: overlay whoosh at each transition, impact at dramatic scenes
+    filter_inputs = [f"-i", str(video_path)]
+    sfx_inputs = []
+    filter_parts = [f"[0:a]"]
+
+    for i, t in enumerate(transition_times):
+        sfx_file = whoosh_sfx if whoosh_sfx else impact_sfx
+        if not sfx_file:
+            continue
+        sfx_inputs.extend(["-i", str(sfx_file)])
+        # Delay SFX to transition time, reduce volume
+        filter_parts.append(f"[{i+1}:a]adelay={int(t*1000)}|{int(t*1000)},volume=0.4[sfx{i}]")
+        filter_parts[0] = filter_parts[0] + f"[sfx{i}]"
+
+    if len(sfx_inputs) == 0:
+        return
+
+    # Mix all SFX with original audio
+    mix_inputs = "".join(filter_parts)
+    amix_inputs = len(transition_times) + 1
+    filter_complex = ";".join(filter_parts[:-1]) if len(filter_parts) > 2 else filter_parts[0]
+
+    # Simpler approach: use amerge/amix
+    cmd = ["ffmpeg", "-y"]
+    cmd.extend(["-i", str(video_path)])
+    for sfx_file in [whoosh_sfx] * len(transition_times):
+        if sfx_file:
+            cmd.extend(["-i", str(sfx_file)])
+
+    # Build filter to delay each SFX to its transition point and mix
+    filter_str = "[0:a]"
+    for i, t in enumerate(transition_times):
+        filter_str += f"[{i+1}:a]adelay={int(t*1000)}|{int(t*1000)},volume=0.3,apad[sfx{i}];"
+    filter_str = filter_str.rstrip(";")
+
+    # Mix original audio with all delayed SFX
+    all_inputs = "[0:a]" + "".join(f"[sfx{i}]" for i in range(len(transition_times)))
+    filter_str += f";{all_inputs}amix=inputs={len(transition_times)+1}:duration=first[outa]"
+
+    cmd.extend([
+        "-filter_complex", filter_str,
+        "-map", "0:v", "-map", "[outa]",
+        "-c:v", "copy", "-c:a", "aac", "-b:a", "192k",
+        "-shortest",
+        str(temp_output)
+    ])
+
+    try:
+        subprocess.run(cmd, capture_output=True, check=True, timeout=300)
+        temp_output.replace(video_path)
+        print(f"  [RENDER] Added {len(transition_times)} transition SFX")
+    except subprocess.CalledProcessError:
+        if temp_output.exists():
+            temp_output.unlink()
+        print(f"  [RENDER] SFX overlay failed, keeping original audio")
