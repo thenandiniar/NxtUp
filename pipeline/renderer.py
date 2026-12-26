@@ -242,40 +242,43 @@ def _render_with_ffmpeg(
     ], capture_output=True, check=True, timeout=300)
 
     # Step 5: Combine video + audio + subtitles
+    vf_base = f"scale={LANDSCAPE_WIDTH}:{LANDSCAPE_HEIGHT}:force_original_aspect_ratio=decrease,pad={LANDSCAPE_WIDTH}:{LANDSCAPE_HEIGHT}:(ow-iw)/2:(oh-ih)/2"
+
     subtitle_filter = ""
     if subtitles_path.exists():
-        sub_path_escaped = str(subtitles_path).replace("'", "\\'").replace(":", "\\:")
+        # Escape Windows path for FFmpeg ASS filter: backslashes become double backslashes, colons escaped
+        sub_str = str(subtitles_path).replace("\\", "\\\\").replace(":", "\\:").replace("'", "\\'")
         if subtitles_path.suffix == ".ass":
-            subtitle_filter = f",ass='{sub_path_escaped}'"
+            subtitle_filter = f",{vf_base},ass='{sub_str}'"
         else:
-            subtitle_filter = f",subtitles='{sub_path_escaped}'"
+            subtitle_filter = f",{vf_base},subtitles='{sub_str}'"
 
-    cmd = [
-        "ffmpeg", "-y",
-        "-i", str(concat_video),
-        "-i", str(mixed_audio),
-        "-t", str(narration_duration),
-        "-vf", f"scale={LANDSCAPE_WIDTH}:{LANDSCAPE_HEIGHT}:force_original_aspect_ratio=decrease,"
-               f"pad={LANDSCAPE_WIDTH}:{LANDSCAPE_HEIGHT}:(ow-iw)/2:(oh-ih)/2{subtitle_filter}",
-        "-c:v", "libx264", "-preset", "medium", "-crf", "23",
-        "-c:a", "aac", "-b:a", "192k",
-        "-shortest",
-        "-movflags", "+faststart",
-        str(output_path)
-    ]
+    def _build_cmd(vf: str) -> list:
+        return [
+            "ffmpeg", "-y",
+            "-i", str(concat_video),
+            "-i", str(mixed_audio),
+            "-t", str(narration_duration),
+            "-vf", vf,
+            "-c:v", "libx264", "-preset", "medium", "-crf", "23",
+            "-c:a", "aac", "-b:a", "192k",
+            "-shortest",
+            "-movflags", "+faststart",
+            str(output_path)
+        ]
 
-    try:
-        subprocess.run(cmd, capture_output=True, check=True, timeout=900)
-    except subprocess.CalledProcessError:
-        # Retry without subtitles if that caused the error
-        print("  [RENDER] Retrying without subtitle burn-in...")
-        cmd_no_subs = [c for c in cmd if "subtitle" not in str(c) and "ass" not in str(c)]
-        # Remove -vf if it contained subtitles
-        for j, c in enumerate(cmd_no_subs):
-            if c == "-vf":
-                cmd_no_subs[j] = "-vf"
-                cmd_no_subs[j+1] = f"scale={LANDSCAPE_WIDTH}:{LANDSCAPE_HEIGHT}:force_original_aspect_ratio=decrease,pad={LANDSCAPE_WIDTH}:{LANDSCAPE_HEIGHT}:(ow-iw)/2:(oh-ih)/2"
-        subprocess.run(cmd_no_subs, capture_output=True, check=True, timeout=900)
+    # Try with subtitles first
+    if subtitle_filter:
+        try:
+            subprocess.run(_build_cmd(subtitle_filter), capture_output=True, check=True, timeout=900)
+            print(f"  [RENDER] Video with subtitles rendered")
+            return output_path
+        except subprocess.CalledProcessError as e:
+            print(f"  [RENDER] Subtitle burn failed (exit {e.returncode}), retrying without subtitles...")
+
+    # Fallback: render without subtitles
+    subprocess.run(_build_cmd(vf_base), capture_output=True, check=True, timeout=900)
+    print(f"  [RENDER] Video rendered (no subtitle burn)")
 
     # Cleanup temp files
     import shutil
