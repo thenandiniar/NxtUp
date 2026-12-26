@@ -298,9 +298,10 @@ def get_broll_for_scene(
 
     Priority:
     1. External asset library (your professional clips)
-    2. Pexels API (if key available)
-    3. Wikimedia Commons
-    4. Enhanced Ken Burns cards with overlays
+    2. Gemini AI-generated images (free, your API key)
+    3. Pexels API (if key available)
+    4. Wikimedia Commons
+    5. Enhanced Ken Burns cards with overlays
     """
     keywords = _extract_keywords(scene_title, narration)
 
@@ -319,7 +320,26 @@ def get_broll_for_scene(
                 "overlay": _find_overlay()
             }
 
-    # 2. Try Pexels
+    # 2. Try Gemini AI image generation (FREE, uses your existing API key)
+    if not use_fallback:
+        print(f"  [B-ROLL] Scene {scene_index + 1}: Generating AI image with Gemini...")
+        from pipeline.gemini_enhancer import generate_scene_image, is_gemini_available
+        if is_gemini_available():
+            gemini_img = generate_scene_image(scene_title, narration, scene_index)
+            if gemini_img and gemini_img.exists():
+                print(f"  [B-ROLL] Scene {scene_index + 1}: ✓ Gemini image generated")
+                return {
+                    "type": "image",
+                    "path": str(gemini_img),
+                    "duration": duration,
+                    "source": "gemini_ai",
+                    "query": keywords,
+                    "overlay": _find_overlay()
+                }
+            else:
+                print(f"  [B-ROLL] Scene {scene_index + 1}: Gemini returned no image, trying fallbacks...")
+
+    # 3. Try Pexels
     if not use_fallback and has_pexels_key():
         print(f"  [B-ROLL] Scene {scene_index + 1}: Searching Pexels for '{keywords}'")
         pexels_results = search_pexels(keywords, count=3)
@@ -333,7 +353,7 @@ def get_broll_for_scene(
                 result["path"] = str(local_path)
                 return result
 
-    # 3. Try Wikimedia
+    # 4. Try Wikimedia
     if not use_fallback:
         print(f"  [B-ROLL] Scene {scene_index + 1}: Trying Wikimedia Commons")
         wiki_results = search_wikimedia(keywords, count=3)
@@ -347,7 +367,7 @@ def get_broll_for_scene(
                 result["overlay"] = _find_overlay()
                 return result
 
-    # 4. Enhanced Ken Burns fallback
+    # 5. Enhanced Ken Burns fallback
     print(f"  [B-ROLL] Scene {scene_index + 1}: Using enhanced Ken Burns card")
     card_path = generate_ken_burns_card(scene_title, narration, scene_index)
     return {

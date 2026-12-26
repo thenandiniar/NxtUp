@@ -14,6 +14,9 @@ import os
 from pathlib import Path
 from typing import Optional
 
+from pipeline.config import ASSETS_DIR
+BROLL_CACHE_DIR = ASSETS_DIR / "broll_cache"
+
 from pipeline.config import ROOT_DIR
 
 
@@ -212,3 +215,132 @@ def is_gemini_available() -> bool:
         return client is not None
     except Exception:
         return False
+
+
+def generate_scene_image(
+    scene_title: str,
+    narration: str,
+    scene_index: int,
+    output_path: Optional[Path] = None,
+    style: str = "cinematic documentary",
+) -> Optional[Path]:
+    """
+    Generate a cinematic image for a scene using Gemini 2.0 Flash.
+
+    Args:
+        scene_title: Scene title (e.g., "The Empire")
+        narration: Scene narration text (used for context)
+        scene_index: Scene number (for theming)
+        output_path: Where to save the image
+        style: Visual style prompt
+
+    Returns:
+        Path to generated image, or None if failed
+    """
+    api_key = os.getenv("GEMINI_API_KEY", "").strip()
+    if not api_key:
+        return None
+
+    if output_path is None:
+        output_path = BROLL_CACHE_DIR / f"gemini_scene_{scene_index:02d}.png"
+    else:
+        output_path = Path(output_path)
+
+    # Skip if already generated
+    if output_path.exists() and output_path.stat().st_size > 1000:
+        return output_path
+
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+
+    # Build a detailed image prompt from scene context
+    prompt = _build_image_prompt(scene_title, narration, scene_index, style)
+
+    try:
+        import google.generativeai as genai
+        genai.configure(api_key=api_key)
+
+        # Use the image generation model
+        model = genai.GenerativeModel("gemini-2.0-flash-exp-image-generation")
+
+        response = model.generate_content(
+            prompt,
+            generation_config=genai.GenerationConfig(
+                response_modalities=["TEXT", "IMAGE"]
+            )
+        )
+
+        # Extract image from response
+        for part in response.candidates[0].content.parts:
+            if hasattr(part, 'inline_data') and part.inline_data:
+                image_data = part.inline_data.data
+                mime_type = part.inline_data.mime_type
+
+                # Determine file extension
+                ext = ".png" if "png" in mime_type else ".jpg"
+                final_path = output_path.with_suffix(ext)
+
+                with open(final_path, "wb") as f:
+                    f.write(image_data)
+
+                print(f"  [GEMINI] Generated image for Scene {scene_index + 1}: {final_path.name}")
+                return final_path
+
+        # If no image in response, return None
+        print(f"  [GEMINI] No image in response for Scene {scene_index + 1}")
+        return None
+
+    except Exception as e:
+        print(f"  [GEMINI] Image generation failed for Scene {scene_index + 1}: {e}")
+        return None
+
+
+def _build_image_prompt(
+    scene_title: str,
+    narration: str,
+    scene_index: int,
+    style: str,
+) -> str:
+    """Build a detailed image generation prompt from scene context."""
+
+    # Extract key visual elements from narration
+    narration_snippet = narration[:300]  # First 300 chars for context
+
+    # Scene-specific visual themes
+    visual_themes = {
+        "hook": "dramatic opening shot, bold typography, cinematic lighting",
+        "empire": "grand establishing shot, golden age, prosperity, wide angle",
+        "rival": "competition, two sides facing off, tension, split composition",
+        "decline": "decay, emptiness, fading glory, muted colors, melancholic",
+        "crisis": "chaos, urgency, red tones, dramatic shadows, high contrast",
+        "fall": "ruins, abandonment, finality, dark moody atmosphere",
+        "lesson": "reflective, contemplative, warm lighting, symbolic imagery",
+        "outro": "cinematic closing shot, fade to black, memorable final image",
+    }
+
+    # Match scene title to theme
+    theme = "cinematic"
+    title_lower = scene_title.lower()
+    for key, desc in visual_themes.items():
+        if key in title_lower:
+            theme = desc
+            break
+
+    prompt = f"""Create a cinematic documentary still image.
+
+Style: {style}
+Scene: {scene_title}
+Theme: {theme}
+
+Visual context from narration:
+{narration_snippet}
+
+Requirements:
+- Photorealistic or hyper-detailed illustration
+- Cinematic composition (rule of thirds, dramatic lighting)
+- 16:9 aspect ratio
+- No text or watermarks
+- Professional documentary film quality
+- Rich colors and deep contrast
+- Evocative mood matching the scene's emotional tone"""
+
+    return prompt
