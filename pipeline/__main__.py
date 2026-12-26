@@ -245,6 +245,7 @@ Examples:
         transcript=transcript,
         output_path=OUTPUT_DIR / "documentary.mp4",
         title=title,
+        scenes=scenes,
     )
     print()
 

@@ -305,22 +305,7 @@ def get_broll_for_scene(
     """
     keywords = _extract_keywords(scene_title, narration)
 
-    # 1. Try asset library first
-    if not use_fallback and ASSET_BROLL.exists():
-        clips = _find_asset_library_clips(keywords, count=3)
-        if clips:
-            clip = clips[0]
-            print(f"  [B-ROLL] Scene {scene_index + 1}: Using asset library clip: {clip.name}")
-            return {
-                "type": "video",
-                "path": str(clip),
-                "duration": duration,
-                "source": "asset_library",
-                "query": keywords,
-                "overlay": _find_overlay()
-            }
-
-    # 2. Try Gemini AI image generation (FREE, uses your existing API key)
+    # 1. Try Gemini AI image generation FIRST (FREE, uses your existing API key)
     if not use_fallback:
         print(f"  [B-ROLL] Scene {scene_index + 1}: Generating AI image with Gemini...")
         from pipeline.gemini_enhancer import generate_scene_image, is_gemini_available
@@ -337,7 +322,22 @@ def get_broll_for_scene(
                     "overlay": _find_overlay()
                 }
             else:
-                print(f"  [B-ROLL] Scene {scene_index + 1}: Gemini returned no image, trying fallbacks...")
+                print(f"  [B-ROLL] Scene {scene_index + 1}: Gemini returned no image, trying asset library...")
+
+    # 2. Try asset library second
+    if not use_fallback and ASSET_BROLL.exists():
+        clips = _find_asset_library_clips(keywords, count=3)
+        if clips:
+            clip = clips[0]
+            print(f"  [B-ROLL] Scene {scene_index + 1}: Using asset library clip: {clip.name}")
+            return {
+                "type": "video",
+                "path": str(clip),
+                "duration": duration,
+                "source": "asset_library",
+                "query": keywords,
+                "overlay": _find_overlay()
+            }
 
     # 3. Try Pexels
     if not use_fallback and has_pexels_key():

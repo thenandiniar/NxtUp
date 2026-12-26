@@ -25,6 +25,7 @@ def render_documentary(
     transcript: dict,
     output_path: Optional[Path] = None,
     title: str = "Documentary",
+    scenes: list[dict] = None,
 ) -> Path:
     """
     Render the full 16:9 documentary.
@@ -64,7 +65,7 @@ def render_documentary(
         print("  [RENDER] MoviePy not available, using FFmpeg-only pipeline")
         return _render_with_ffmpeg(
             narration_path, broll_clips, subtitles_path,
-            music_path, transcript, output_path
+            music_path, transcript, output_path, scenes
         )
 
 
@@ -192,6 +193,7 @@ def _render_with_ffmpeg(
     music_path: Path,
     transcript: dict,
     output_path: Path,
+    scenes: list[dict] = None,
 ) -> Path:
     """Pure FFmpeg rendering pipeline (no MoviePy dependency)."""
     print("  [RENDER] Building video with FFmpeg...")
@@ -272,24 +274,36 @@ def _render_with_ffmpeg(
             str(output_path)
         ]
 
-    # Try with subtitles first — use font directory from asset library
+    # Try with subtitles first — use fontfile parameter for Windows compatibility
     if subtitle_filter:
-        font_dir = str(ASSET_FONTS).replace("\\", "/") if ASSET_FONTS.exists() else ""
-        # Add fontsdir option to ASS filter
-        sub_filter_with_fonts = subtitle_filter
-        if font_dir:
-            sub_filter_with_fonts = subtitle_filter.replace(
-                "ass='", f"ass='{font_dir}:"
-            ).replace("':", "'")
-        # Actually, simpler: just set ASS default font dir via env
-        env = os.environ.copy()
+        # Find a font that exists on Windows
+        font_paths = [
+            "C:/Windows/Fonts/arial.ttf",
+            "C:/Windows/Fonts/segoeui.ttf",
+            "C:/Windows/Fonts/calibri.ttf",
+        ]
         if ASSET_FONTS.exists():
-            env["FONTCONFIG_PATH"] = str(ASSET_FONTS)
+            for f in ASSET_FONTS.glob("*.ttf"):
+                font_paths.insert(0, str(f).replace("\\", "/"))
+
+        font_file = None
+        for fp in font_paths:
+            if Path(fp).exists():
+                font_file = fp
+                break
+
+        # Build subtitle filter with explicit font
+        if font_file and subtitles_path.suffix == ".srt":
+            sub_str = str(subtitles_path).replace("\\", "/").replace(":", "\\:")
+            font_str = font_file.replace("\\", "/")
+            subtitle_filter = f",{vf_base},subtitles='{sub_str}':force_style='FontName=Arial,FontSize=24,PrimaryColour=&H00FFFFFF,OutlineColour=&H00000000,Outline=2,Shadow=1,Alignment=2,MarginV=30'"
+        elif font_file and subtitles_path.suffix == ".ass":
+            sub_str = str(subtitles_path).replace("\\", "/").replace(":", "\\:")
+            subtitle_filter = f",{vf_base},ass='{sub_str}'"
 
         try:
-            subprocess.run(_build_cmd(subtitle_filter), capture_output=True, check=True, timeout=900, env=env)
+            subprocess.run(_build_cmd(subtitle_filter), capture_output=True, check=True, timeout=900)
             print(f"  [RENDER] Video with subtitles rendered")
-            _add_sfx_to_video(output_path, scenes, transcript)
             return output_path
         except subprocess.CalledProcessError as e:
             print(f"  [RENDER] Subtitle burn failed (exit {e.returncode}), retrying without subtitles...")
@@ -297,7 +311,6 @@ def _render_with_ffmpeg(
     # Fallback: render without subtitles
     subprocess.run(_build_cmd(vf_base), capture_output=True, check=True, timeout=900)
     print(f"  [RENDER] Video rendered (no subtitle burn)")
-    _add_sfx_to_video(output_path, scenes, transcript)
 
     # Cleanup temp files
     import shutil
