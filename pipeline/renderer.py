@@ -99,6 +99,10 @@ def _render_with_moviepy(
             print(f"  [RENDER] Warning: B-roll {i+1} not found, using placeholder")
             clip = ImageClip(np.zeros((LANDSCAPE_HEIGHT, LANDSCAPE_WIDTH, 3), dtype=np.uint8))
             clip = clip.set_duration(duration)
+        elif broll.get("overlay"):
+            # Clip with overlay effect
+            overlay_path = broll.get("overlay")
+            clip = _load_clip_with_overlay(str(clip_path), str(overlay_path), duration, target_size)
         elif clip_path.suffix in {".mp4", ".mov", ".webm", ".avi"}:
             # Video clip
             clip = VideoFileClip(str(clip_path))
@@ -209,7 +213,8 @@ def _render_with_ffmpeg(
             _ffmpeg_video_to_clip(clip_path, clip_out, duration)
         else:
             # Image with Ken Burns zoom
-            _ffmpeg_kenburns_clip(clip_path, clip_out, duration)
+            overlay = Path(broll["overlay"]) if broll.get("overlay") else None
+            _ffmpeg_kenburns_clip(clip_path, clip_out, duration, overlay)
 
         clip_files.append(clip_out)
 
@@ -399,15 +404,33 @@ def _ffmpeg_video_to_clip(input_path: Path, output: Path, duration: float):
     ], capture_output=True, check=True, timeout=120)
 
 
-def _ffmpeg_kenburns_clip(image_path: Path, output: Path, duration: float):
+def _ffmpeg_kenburns_clip(image_path: Path, output: Path, duration: float, overlay_path: Optional[Path] = None):
     """Create a Ken Burns clip from an image using FFmpeg zoompan."""
     total_frames = int(duration * FPS)
-    subprocess.run([
-        "ffmpeg", "-y", "-i", str(image_path),
-        "-vf", f"scale=2560:-1,zoompan=z='min(zoom+0.0015,1.3)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d={total_frames}:s={LANDSCAPE_WIDTH}x{LANDSCAPE_HEIGHT}:fps={FPS}",
-        "-c:v", "libx264", "-preset", "fast", "-pix_fmt", "yuv420p",
-        "-t", str(duration), str(output)
-    ], capture_output=True, check=True, timeout=120)
+    base_filter = f"scale=2560:-1,zoompan=z='min(zoom+0.0015,1.3)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d={total_frames}:s={LANDSCAPE_WIDTH}x{LANDSCAPE_HEIGHT}:fps={FPS}"
+
+    if overlay_path and overlay_path.exists():
+        overlay_str = str(overlay_path).replace("\\", "/")
+        # Blend overlay on top with reduced opacity for cinematic effect
+        filter_complex = (
+            f"[0:v]{base_filter}[base];"
+            f"[1:v]scale={LANDSCAPE_WIDTH}:{LANDSCAPE_HEIGHT},format=rgba,colorchannelmixer=aa=0.3[overlay];"
+            f"[base][overlay]overlay=0:0[out]"
+        )
+        subprocess.run([
+            "ffmpeg", "-y", "-i", str(image_path), "-i", str(overlay_path),
+            "-filter_complex", filter_complex,
+            "-map", "[out]",
+            "-c:v", "libx264", "-preset", "fast", "-pix_fmt", "yuv420p",
+            "-t", str(duration), str(output)
+        ], capture_output=True, check=True, timeout=120)
+    else:
+        subprocess.run([
+            "ffmpeg", "-y", "-i", str(image_path),
+            "-vf", base_filter,
+            "-c:v", "libx264", "-preset", "fast", "-pix_fmt", "yuv420p",
+            "-t", str(duration), str(output)
+        ], capture_output=True, check=True, timeout=120)
 
 
 def _get_audio_duration(audio_path: Path) -> float:

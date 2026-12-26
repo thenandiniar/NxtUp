@@ -23,6 +23,15 @@ ASSETS_DIR = ROOT_DIR / "assets"
 FONTS_DIR = ASSETS_DIR / "fonts"
 CALENDAR_FILE = ROOT_DIR / "calendar.json"
 
+# External asset library (read-only) — your professional video assets
+# Override via ASSET_LIBRARY env var or .env
+ASSET_LIBRARY = Path(os.getenv("ASSET_LIBRARY", r"D:\Claude-Editor\thenandiniar-video-editing"))
+ASSET_BROLL = ASSET_LIBRARY / "assets" / "broll"
+ASSET_OVERLAYS = ASSET_LIBRARY / "assets" / "overlays"
+ASSET_MOTION = ASSET_LIBRARY / "assets" / "motion"
+ASSET_FONTS = ASSET_LIBRARY / "assets" / "fonts"
+ASSET_BACKGROUNDS = ASSET_LIBRARY / "assets" / "backgrounds"
+
 # Ensure directories exist
 for d in [AUDIO_DIR, OUTPUT_DIR, ASSETS_DIR, FONTS_DIR]:
     d.mkdir(parents=True, exist_ok=True)
