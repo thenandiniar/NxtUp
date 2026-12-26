@@ -1,0 +1,420 @@
+"""
+Video Renderer — 16:9 Documentary
+===================================
+Assembles narration + B-roll + subtitles + background music into a
+full 1920×1080 landscape documentary video using MoviePy + FFmpeg.
+"""
+
+import os
+import subprocess
+import sys
+from pathlib import Path
+from typing import Optional
+
+from pipeline.config import (
+    OUTPUT_DIR, LANDSCAPE_WIDTH, LANDSCAPE_HEIGHT, FPS,
+    MUSIC_VOLUME_DB, NARRATION_VOLUME_DB
+)
+
+
+def render_documentary(
+    narration_path: Path,
+    broll_clips: list[dict],
+    subtitles_path: Path,
+    music_path: Path,
+    transcript: dict,
+    output_path: Optional[Path] = None,
+    title: str = "Documentary",
+) -> Path:
+    """
+    Render the full 16:9 documentary.
+
+    Strategy:
+    - If MoviePy is available, use it for compositing
+    - Otherwise, fall back to pure FFmpeg
+
+    Args:
+        narration_path: Path to the full narration audio
+        broll_clips: List of broll dicts with {path, duration, type}
+        subtitles_path: Path to ASS/SRT subtitle file
+        music_path: Path to background music
+        transcript: Transcription result dict
+        output_path: Output video path (default: output/documentary.mp4)
+        title: Video title for logging
+
+    Returns:
+        Path to the rendered video
+    """
+    if output_path is None:
+        output_path = OUTPUT_DIR / "documentary.mp4"
+
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+
+    print(f"\n{'='*60}")
+    print(f"  RENDERING: {title}")
+    print(f"  Format: {LANDSCAPE_WIDTH}×{LANDSCAPE_HEIGHT} @ {FPS}fps")
+    print(f"{'='*60}\n")
+
+    try:
+        return _render_with_moviepy(
+            narration_path, broll_clips, subtitles_path,
+            music_path, transcript, output_path
+        )
+    except ImportError:
+        print("  [RENDER] MoviePy not available, using FFmpeg-only pipeline")
+        return _render_with_ffmpeg(
+            narration_path, broll_clips, subtitles_path,
+            music_path, transcript, output_path
+        )
+
+
+def _render_with_moviepy(
+    narration_path: Path,
+    broll_clips: list[dict],
+    subtitles_path: Path,
+    music_path: Path,
+    transcript: dict,
+    output_path: Path,
+) -> Path:
+    """Render using MoviePy for compositing."""
+    from moviepy.editor import (
+        AudioFileClip, CompositeAudioClip, CompositeVideoClip,
+        ImageClip, VideoFileClip, concatenate_videoclips
+    )
+    from moviepy.video.fx.all import resize
+    import numpy as np
+    from PIL import Image
+
+    print("  [RENDER] Building video with MoviePy...")
+
+    video_clips = []
+    target_size = (LANDSCAPE_WIDTH, LANDSCAPE_HEIGHT)
+
+    for i, broll in enumerate(broll_clips):
+        clip_path = Path(broll.get("path", ""))
+        duration = broll.get("duration", 5.0)
+
+        if not clip_path.exists():
+            # Create a black placeholder
+            print(f"  [RENDER] Warning: B-roll {i+1} not found, using placeholder")
+            clip = ImageClip(np.zeros((LANDSCAPE_HEIGHT, LANDSCAPE_WIDTH, 3), dtype=np.uint8))
+            clip = clip.set_duration(duration)
+        elif clip_path.suffix in {".mp4", ".mov", ".webm", ".avi"}:
+            # Video clip
+            clip = VideoFileClip(str(clip_path))
+            # Resize to fill frame
+            clip = _resize_fill(clip, target_size)
+            # Set or trim duration
+            if clip.duration > duration:
+                clip = clip.subclip(0, duration)
+            elif clip.duration < duration:
+                clip = clip.loop(duration=duration)
+        else:
+            # Image — apply Ken Burns effect
+            clip = _ken_burns_effect(str(clip_path), target_size, duration)
+
+        video_clips.append(clip)
+
+    if not video_clips:
+        raise ValueError("No video clips to compose")
+
+    # Concatenate all video clips
+    final_video = concatenate_videoclips(video_clips, method="compose")
+
+    # Match narration duration
+    narration_clip = AudioFileClip(str(narration_path))
+    target_duration = narration_clip.duration
+    print(f"  [RENDER] Target duration: {target_duration:.1f}s (from narration)")
+
+    # Adjust video to match narration length
+    if final_video.duration > target_duration:
+        final_video = final_video.subclip(0, target_duration)
+    elif final_video.duration < target_duration:
+        # Loop the last clip to fill
+        last_clip = video_clips[-1]
+        remaining = target_duration - final_video.duration
+        if remaining > 0:
+            fill = last_clip.loop(duration=remaining) if hasattr(last_clip, 'loop') else last_clip.set_duration(remaining)
+            final_video = concatenate_videoclips([final_video, fill], method="compose")
+
+    # Mix audio: narration + background music
+    music_clip = AudioFileClip(str(music_path))
+    if music_clip.duration < target_duration:
+        music_clip = music_clip.loop(duration=target_duration)
+    else:
+        music_clip = music_clip.subclip(0, target_duration)
+
+    # Adjust volumes
+    narration_audio = narration_clip.volumex(1.0)  # Full volume
+    music_audio = music_clip.volumex(0.15)  # 15% volume for background
+
+    final_audio = CompositeAudioClip([narration_audio, music_audio])
+    final_video = final_video.set_audio(final_audio)
+
+    # Write output with subtitles burned in
+    print(f"  [RENDER] Writing final video to {output_path}...")
+
+    # Try to use ASS subtitles for better styling
+    sub_path = str(subtitles_path) if subtitles_path.exists() else None
+
+    if sub_path and sub_path.endswith(".ass"):
+        # Burn subtitles using FFmpeg post-processing
+        _write_video_then_burn_subs(final_video, sub_path, output_path)
+    else:
+        final_video.write_videofile(
+            str(output_path),
+            fps=FPS,
+            codec="libx264",
+            audio_codec="aac",
+            audio_bitrate="192k",
+            preset="medium",
+            threads=4,
+            logger="bar"
+        )
+
+    # Cleanup
+    final_video.close()
+    narration_clip.close()
+    music_clip.close()
+
+    print(f"  [RENDER] ✓ Documentary rendered: {output_path}")
+    return output_path
+
+
+def _render_with_ffmpeg(
+    narration_path: Path,
+    broll_clips: list[dict],
+    subtitles_path: Path,
+    music_path: Path,
+    transcript: dict,
+    output_path: Path,
+) -> Path:
+    """Pure FFmpeg rendering pipeline (no MoviePy dependency)."""
+    print("  [RENDER] Building video with FFmpeg...")
+
+    # Step 1: Create individual clip segments from images/videos
+    clip_files = []
+    temp_dir = OUTPUT_DIR / "temp_clips"
+    temp_dir.mkdir(parents=True, exist_ok=True)
+
+    for i, broll in enumerate(broll_clips):
+        clip_path = Path(broll.get("path", ""))
+        duration = broll.get("duration", 5.0)
+        clip_out = temp_dir / f"clip_{i:03d}.mp4"
+
+        if not clip_path.exists():
+            # Black placeholder
+            _ffmpeg_black_clip(clip_out, duration, LANDSCAPE_WIDTH, LANDSCAPE_HEIGHT)
+        elif clip_path.suffix in {".mp4", ".mov", ".webm", ".avi"}:
+            _ffmpeg_video_to_clip(clip_path, clip_out, duration)
+        else:
+            # Image with Ken Burns zoom
+            _ffmpeg_kenburns_clip(clip_path, clip_out, duration)
+
+        clip_files.append(clip_out)
+
+    # Step 2: Concatenate clips
+    concat_list = temp_dir / "concat.txt"
+    with open(concat_list, "w") as f:
+        for cf in clip_files:
+            f.write(f"file '{cf}'\n")
+
+    concat_video = temp_dir / "concat.mp4"
+    subprocess.run([
+        "ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", str(concat_list),
+        "-c:v", "libx264", "-preset", "fast", "-pix_fmt", "yuv420p",
+        str(concat_video)
+    ], capture_output=True, check=True, timeout=600)
+
+    # Step 3: Get narration duration
+    narration_duration = _get_audio_duration(narration_path)
+
+    # Step 4: Mix narration + music
+    mixed_audio = temp_dir / "mixed_audio.mp3"
+    subprocess.run([
+        "ffmpeg", "-y",
+        "-i", str(narration_path),
+        "-stream_loop", "-1", "-i", str(music_path),
+        "-filter_complex",
+        f"[0:a]volume=1.0[narr];[1:a]volume=0.15,atrim=0:{narration_duration}[music];[narr][music]amix=inputs=2:duration=first[out]",
+        "-map", "[out]", "-c:a", "libmp3lame", "-b:a", "192k",
+        str(mixed_audio)
+    ], capture_output=True, check=True, timeout=300)
+
+    # Step 5: Combine video + audio + subtitles
+    subtitle_filter = ""
+    if subtitles_path.exists():
+        sub_path_escaped = str(subtitles_path).replace("'", "\\'").replace(":", "\\:")
+        if subtitles_path.suffix == ".ass":
+            subtitle_filter = f",ass='{sub_path_escaped}'"
+        else:
+            subtitle_filter = f",subtitles='{sub_path_escaped}'"
+
+    cmd = [
+        "ffmpeg", "-y",
+        "-i", str(concat_video),
+        "-i", str(mixed_audio),
+        "-t", str(narration_duration),
+        "-vf", f"scale={LANDSCAPE_WIDTH}:{LANDSCAPE_HEIGHT}:force_original_aspect_ratio=decrease,"
+               f"pad={LANDSCAPE_WIDTH}:{LANDSCAPE_HEIGHT}:(ow-iw)/2:(oh-ih)/2{subtitle_filter}",
+        "-c:v", "libx264", "-preset", "medium", "-crf", "23",
+        "-c:a", "aac", "-b:a", "192k",
+        "-shortest",
+        "-movflags", "+faststart",
+        str(output_path)
+    ]
+
+    try:
+        subprocess.run(cmd, capture_output=True, check=True, timeout=900)
+    except subprocess.CalledProcessError:
+        # Retry without subtitles if that caused the error
+        print("  [RENDER] Retrying without subtitle burn-in...")
+        cmd_no_subs = [c for c in cmd if "subtitle" not in str(c) and "ass" not in str(c)]
+        # Remove -vf if it contained subtitles
+        for j, c in enumerate(cmd_no_subs):
+            if c == "-vf":
+                cmd_no_subs[j] = "-vf"
+                cmd_no_subs[j+1] = f"scale={LANDSCAPE_WIDTH}:{LANDSCAPE_HEIGHT}:force_original_aspect_ratio=decrease,pad={LANDSCAPE_WIDTH}:{LANDSCAPE_HEIGHT}:(ow-iw)/2:(oh-ih)/2"
+        subprocess.run(cmd_no_subs, capture_output=True, check=True, timeout=900)
+
+    # Cleanup temp files
+    import shutil
+    shutil.rmtree(temp_dir, ignore_errors=True)
+
+    print(f"  [RENDER] ✓ Documentary rendered: {output_path}")
+    return output_path
+
+
+# ---------------------------------------------------------------------------
+# Helper functions
+# ---------------------------------------------------------------------------
+
+def _resize_fill(clip, target_size):
+    """Resize clip to fill target dimensions, cropping if needed."""
+    from moviepy.video.fx.all import resize
+    tw, th = target_size
+    cw, ch = clip.size
+
+    # Scale to fill
+    scale = max(tw / cw, th / ch)
+    clip = resize(clip, newsize=(int(cw * scale), int(ch * scale)))
+
+    # Center crop
+    if clip.w > tw or clip.h > th:
+        x_center = clip.w / 2
+        y_center = clip.h / 2
+        clip = clip.crop(x_center=x_center, y_center=y_center, width=tw, height=th)
+
+    return clip
+
+
+def _ken_burns_effect(image_path: str, target_size: tuple, duration: float):
+    """Apply Ken Burns (slow zoom/pan) effect to a static image."""
+    from moviepy.editor import ImageClip
+    from PIL import Image
+    import numpy as np
+
+    img = Image.open(image_path).convert("RGB")
+
+    # Resize image larger than target for zoom effect
+    tw, th = target_size
+    scale = 1.3  # Start zoomed out, zoom in
+    big_w, big_h = int(tw * scale), int(th * scale)
+    img = img.resize((big_w, big_h), Image.LANCZOS)
+    img_array = np.array(img)
+
+    def make_frame(t):
+        progress = t / max(duration, 0.001)
+        # Slow zoom from edges to center
+        zoom = 1.0 + 0.15 * progress  # 0% to 15% zoom
+        crop_w = int(tw / zoom)
+        crop_h = int(th / zoom)
+        x1 = (big_w - crop_w) // 2
+        y1 = (big_h - crop_h) // 2
+        frame = img_array[y1:y1+crop_h, x1:x1+crop_w]
+        # Resize back to target
+        pil_frame = Image.fromarray(frame).resize((tw, th), Image.LANCZOS)
+        return np.array(pil_frame)
+
+    clip = ImageClip(image_path).set_duration(duration)
+    clip = clip.fl(make_frame) if hasattr(clip, 'fl') else clip.transform(lambda get_frame, t: make_frame(t))
+    return clip.set_duration(duration)
+
+
+def _write_video_then_burn_subs(video, subs_path: str, output_path: Path):
+    """Write video first, then burn subtitles via FFmpeg."""
+    temp_video = output_path.with_suffix(".temp.mp4")
+    video.write_videofile(
+        str(temp_video),
+        fps=FPS,
+        codec="libx264",
+        audio_codec="aac",
+        audio_bitrate="192k",
+        preset="medium",
+        threads=4,
+        logger="bar"
+    )
+
+    # Burn subtitles
+    sub_escaped = subs_path.replace("'", "\\'").replace(":", "\\:")
+    cmd = [
+        "ffmpeg", "-y", "-i", str(temp_video),
+        "-vf", f"ass='{sub_escaped}'",
+        "-c:v", "libx264", "-preset", "medium", "-crf", "23",
+        "-c:a", "copy", "-movflags", "+faststart",
+        str(output_path)
+    ]
+
+    try:
+        subprocess.run(cmd, capture_output=True, check=True, timeout=600)
+        temp_video.unlink()
+    except subprocess.CalledProcessError:
+        # If subtitle burn fails, just rename the temp
+        import shutil
+        shutil.move(str(temp_video), str(output_path))
+
+
+def _ffmpeg_black_clip(output: Path, duration: float, width: int, height: int):
+    """Generate a black video clip."""
+    subprocess.run([
+        "ffmpeg", "-y", "-f", "lavfi", "-i",
+        f"color=c=black:s={width}x{height}:d={duration}:r={FPS}",
+        "-c:v", "libx264", "-preset", "fast", "-pix_fmt", "yuv420p",
+        str(output)
+    ], capture_output=True, check=True, timeout=60)
+
+
+def _ffmpeg_video_to_clip(input_path: Path, output: Path, duration: float):
+    """Convert/resize a video clip to target specs."""
+    subprocess.run([
+        "ffmpeg", "-y", "-i", str(input_path),
+        "-t", str(duration),
+        "-vf", f"scale={LANDSCAPE_WIDTH}:{LANDSCAPE_HEIGHT}:force_original_aspect_ratio=increase,"
+               f"crop={LANDSCAPE_WIDTH}:{LANDSCAPE_HEIGHT}",
+        "-c:v", "libx264", "-preset", "fast", "-pix_fmt", "yuv420p",
+        "-an", str(output)
+    ], capture_output=True, check=True, timeout=120)
+
+
+def _ffmpeg_kenburns_clip(image_path: Path, output: Path, duration: float):
+    """Create a Ken Burns clip from an image using FFmpeg zoompan."""
+    total_frames = int(duration * FPS)
+    subprocess.run([
+        "ffmpeg", "-y", "-i", str(image_path),
+        "-vf", f"scale=2560:-1,zoompan=z='min(zoom+0.0015,1.3)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d={total_frames}:s={LANDSCAPE_WIDTH}x{LANDSCAPE_HEIGHT}:fps={FPS}",
+        "-c:v", "libx264", "-preset", "fast", "-pix_fmt", "yuv420p",
+        "-t", str(duration), str(output)
+    ], capture_output=True, check=True, timeout=120)
+
+
+def _get_audio_duration(audio_path: Path) -> float:
+    """Get audio duration using ffprobe."""
+    try:
+        result = subprocess.run(
+            ["ffprobe", "-v", "quiet", "-show_entries", "format=duration",
+             "-of", "default=noprint_wrappers=1:nokey=1", str(audio_path)],
+            capture_output=True, text=True, timeout=30
+        )
+        return float(result.stdout.strip())
+    except (subprocess.CalledProcessError, ValueError, FileNotFoundError):
+        return 60.0

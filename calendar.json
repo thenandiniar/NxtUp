@@ -1,0 +1,331 @@
+{
+  "version": "1.0.0",
+  "channel": "Faceless Documentary",
+  "format": "16:9 Documentary (1920x1080) + 9:16 Short (1080x1920)",
+  "days": [
+    {
+      "day": 1,
+      "title": "How Blockbuster Had 50,000 Stores — Then Lost Everything Overnight",
+      "slug": "blockbuster",
+      "hook": "In 2004, Blockbuster had over 9,000 stores worldwide and $6 billion in revenue. Just six years later, it was bankrupt.",
+      "topic": "Blockbuster Video",
+      "filename": "day_01_blockbuster.txt",
+      "keywords": "Blockbuster, video rental, Netflix, bankruptcy, DVD, streaming"
+    },
+    {
+      "day": 2,
+      "title": "Kodak Invented the Digital Camera — Then Destroyed Itself",
+      "slug": "kodak",
+      "hook": "Kodak's engineer built the first digital camera in 1975. Kodak's executives buried it — because film was too profitable to kill.",
+      "topic": "Kodak",
+      "filename": "day_02_kodak.txt",
+      "keywords": "Kodak, photography, digital camera, film, innovation, disruption"
+    },
+    {
+      "day": 3,
+      "title": "Yahoo Was Worth $125 Billion — Then It Gave It All Away",
+      "slug": "yahoo",
+      "hook": "In 2000, Yahoo was the gateway to the internet. It had the chance to buy Google for $1 million. They said no.",
+      "topic": "Yahoo",
+      "filename": "day_03_yahoo.txt",
+      "keywords": "Yahoo, Google, internet, Marissa Mayer, Verizon, missed opportunities"
+    },
+    {
+      "day": 4,
+      "title": "BlackBerry Ran the World — Until One Decision Ended It All",
+      "slug": "blackberry",
+      "hook": "In 2009, BlackBerry controlled 50% of the smartphone market. By 2014, it was 0.5%. Here's what happened.",
+      "topic": "BlackBerry",
+      "filename": "day_04_blackberry.txt",
+      "keywords": "BlackBerry, smartphone, iPhone, Android, mobile, keyboard"
+    },
+    {
+      "day": 5,
+      "title": "Toys 'R' Us Had a $7 Billion Empire — Then Private Equity Killed It",
+      "slug": "toysrus",
+      "hook": "Every child in America knew the giraffe logo. 1,600 stores. $12 billion in sales. And then a leveraged buyout wiped it all out.",
+      "topic": "Toys 'R' Us",
+      "filename": "day_05_toysrus.txt",
+      "keywords": "Toys R Us, retail, private equity, bankruptcy, toys, holiday"
+    },
+    {
+      "day": 6,
+      "title": "Borders Had 1,250 Stores — Then Bet Everything on the Wrong Future",
+      "slug": "borders",
+      "hook": "Borders Books had superstores in every major city. They outsourced their online store to Amazon. That was the beginning of the end.",
+      "topic": "Borders Books",
+      "filename": "day_06_borders.txt",
+      "keywords": "Borders, books, Amazon, Barnes Noble, ebook, retail apocalypse"
+    },
+    {
+      "day": 7,
+      "title": "Circuit City Fired Their Best Employees — Then Went Bankrupt",
+      "slug": "circuitcity",
+      "hook": "Circuit City made a decision that哈佛 Business School now teaches as one of the worst management decisions ever made.",
+      "topic": "Circuit City",
+      "filename": "day_07_circuitcity.txt",
+      "keywords": "Circuit City, electronics, retail, Best Buy, management, bankruptcy"
+    },
+    {
+      "day": 8,
+      "title": "How Pan Am Went From Flying the World to Bankruptcy in 4 Years",
+      "slug": "panam",
+      "hook": "Pan American World Airways was the most iconic airline on Earth. Their Boeing 747s flew to 160 countries. Then Lockerbie changed everything.",
+      "topic": "Pan Am",
+      "filename": "day_08_panam.txt",
+      "keywords": "Pan Am, airline, aviation, Lockerbie, Boeing, travel"
+    },
+    {
+      "day": 9,
+      "title": "The Fall of General Motors: When the Biggest Company on Earth Stopped Moving",
+      "slug": "gm",
+      "hook": "General Motors was once so big that 'what's good for GM is good for America.' In 2009, the American government had to save it.",
+      "topic": "General Motors",
+      "filename": "day_09_gm.txt",
+      "keywords": "General Motors, GM, Detroit, auto industry, bailout, Tesla"
+    },
+    {
+      "day": 10,
+      "title": "Enron: The $63 Billion Lie That Fooled Everyone",
+      "slug": "enron",
+      "hook": "Enron was named America's Most Innovative Company six years in a row. It was all built on accounting fiction.",
+      "topic": "Enron",
+      "filename": "day_10_enron.txt",
+      "keywords": "Enron, accounting fraud, Kenneth Lay, Jeffrey Skilling, Arthur Andersen"
+    },
+    {
+      "day": 11,
+      "title": "How MySpace Lost to Facebook in Exactly 847 Days",
+      "slug": "myspace",
+      "hook": "In 2006, MySpace was the most visited website in the world. Rupert Murdoch bought it for $580 million. Three years later, it was worth nothing.",
+      "topic": "MySpace",
+      "filename": "day_11_myspace.txt",
+      "keywords": "MySpace, Facebook, social media, Rupert Murdoch, Tom Anderson, Silicon Valley"
+    },
+    {
+      "day": 12,
+      "title": "RadioShack Had 40,000 Stores — Every Small Town Needed One. Then It Vanished.",
+      "slug": "radioshack",
+      "hook": "If you grew up in America, there was a RadioShack within 10 minutes of your house. 40,000 locations. And then it was gone.",
+      "topic": "RadioShack",
+      "filename": "day_12_radioshack.txt",
+      "keywords": "RadioShack, electronics, retail, small town, hobby, technology"
+    },
+    {
+      "day": 13,
+      "title": "The Day the Kodak Moment Died: How 130 Years of Photography Ended in 5 Years",
+      "slug": "fujifilm",
+      "hook": "While Kodak collapsed, one Japanese company saw the future. Fujifilm pivoted into cosmetics and medical imaging — using the same collagen technology from film.",
+      "topic": "Fujifilm vs Kodak",
+      "filename": "day_13_fujifilm.txt",
+      "keywords": "Fujifilm, Kodak, photography, pivot, innovation, collagen"
+    },
+    {
+      "day": 14,
+      "title": "WeWork Was Worth $47 Billion. Then the IPO Filing Revealed Everything.",
+      "slug": "wework",
+      "hook": "Adam Neumann turned shared office space into a $47 billion empire. Then he filed an S-1 that terrified every investor on Wall Street.",
+      "topic": "WeWork",
+      "filename": "day_14_wework.txt",
+      "keywords": "WeWork, Adam Neumann, startup, IPO, real estate, SoftBank"
+    },
+    {
+      "day": 15,
+      "title": "Theranos: The $9 Billion Blood Testing Fraud That Fooled Washington",
+      "slug": "theranos",
+      "hook": "Elizabeth Holmes dropped out of Stanford at 19. By 30, her company was worth $9 billion. The technology never worked.",
+      "topic": "Theranos",
+      "filename": "day_15_theranos.txt",
+      "keywords": "Theranos, Elizabeth Holmes, fraud, blood testing, Silicon Valley, startup"
+    },
+    {
+      "day": 16,
+      "title": "How Sears Went From Catalog Empire to Nothing",
+      "slug": "sears",
+      "hook": "Sears was the Amazon of the 20th century. Their catalog was in every American home. Then Eddie Lampert bought it and bled it dry.",
+      "topic": "Sears",
+      "filename": "day_16_sears.txt",
+      "keywords": "Sears, retail, Eddie Lampert, catalog, mall, department store"
+    },
+    {
+      "day": 17,
+      "title": "The Rise and Crash of Quibi: $1.75 Billion Gone in 6 Months",
+      "slug": "quibi",
+      "hook": "Jeffrey Katzenberg and Meg Whitman raised $1.75 billion for a mobile video app. It launched and died in exactly 6 months.",
+      "topic": "Quibi",
+      "filename": "day_17_quibi.txt",
+      "keywords": "Quibi, streaming, short form, mobile, Jeffrey Katzenberg, Meg Whitman"
+    },
+    {
+      "day": 18,
+      "title": "Nokia Was 40% of Finland's Economy — Then They Lost the Phone War",
+      "slug": "nokia",
+      "hook": "Nokia made 40% of Finland's entire stock market growth. They sold 400 million phones a year. Then Apple walked in.",
+      "topic": "Nokia",
+      "filename": "day_18_nokia.txt",
+      "keywords": "Nokia, mobile phones, Finland, Symbian, iPhone, Microsoft"
+    },
+    {
+      "day": 19,
+      "title": "How Vine Died in 6 Years — And Created a Generation of Billionaires",
+      "slug": "vine",
+      "hook": "Vine was the most influential social platform of the 2010s. It created the influencer economy. Then Twitter killed it.",
+      "topic": "Vine",
+      "filename": "day_19_vine.txt",
+      "keywords": "Vine, Twitter, social media, influencers, short video, TikTok"
+    },
+    {
+      "day": 20,
+      "title": "The Concorde: Flying at Mach 2 for $12,000 a Ticket — Then Going Extinct",
+      "slug": "concorde",
+      "hook": "The Concorde crossed the Atlantic in 3 hours at twice the speed of sound. It was humanity's greatest aviation achievement. And it's gone.",
+      "topic": "Concorde",
+      "filename": "day_20_concorde.txt",
+      "keywords": "Concorde, supersonic, aviation, British Airways, Air France, speed"
+    },
+    {
+      "day": 21,
+      "title": "DeLorean: The Car That Time Forgot — And the Scandal That Killed It",
+      "slug": "delorean",
+      "hook": "John DeLorean wanted to build the car of the future. Instead, he built one of the most famous scandals in automotive history.",
+      "topic": "DeLorean Motor Company",
+      "filename": "day_21_delorean.txt",
+      "keywords": "DeLorean, car, sports car, John DeLorean, Back to the Future, scandal"
+    },
+    {
+      "day": 22,
+      "title": "The AOL–Time Warner Merger: The Worst Deal in Business History",
+      "slug": "aol",
+      "hook": "In 2000, AOL and Time Warner merged in a $165 billion deal. It destroyed $100 billion in value in two years.",
+      "topic": "AOL Time Warner",
+      "filename": "day_22_aol.txt",
+      "keywords": "AOL, Time Warner, merger, Steve Case, dial-up, internet"
+    },
+    {
+      "day": 23,
+      "title": "How Lehman Brothers Collapsed and Almost Ended Capitalism",
+      "slug": "lehman",
+      "hook": "On September 15, 2008, a 158-year-old investment bank filed for bankruptcy. Within 48 hours, the global financial system stopped.",
+      "topic": "Lehman Brothers",
+      "filename": "day_23_lehman.txt",
+      "keywords": "Lehman Brothers, financial crisis, 2008, mortgage, banking, Wall Street"
+    },
+    {
+      "day": 24,
+      "title": "Pontiac: 82 Years of American Muscle — Killed in a Boardroom",
+      "slug": "pontiac",
+      "hook": "Pontiac defined American muscle cars. The GTO. The Firebird. Trans Am. In 2010, GM quietly killed it.",
+      "topic": "Pontiac",
+      "filename": "day_24_pontiac.txt",
+      "keywords": "Pontiac, GM, muscle car, GTO, Firebird, American car"
+    },
+    {
+      "day": 25,
+      "title": "The Story of FTX: How a 30-Year-Old Burned $32 Billion",
+      "slug": "ftx",
+      "hook": "Sam Bankman-Fried was the golden boy of crypto. His exchange was worth $32 billion. It was all a lie.",
+      "topic": "FTX",
+      "filename": "day_25_ftx.txt",
+      "keywords": "FTX, crypto, Sam Bankman-Fried, Bitcoin, fraud, Alameda"
+    },
+    {
+      "day": 26,
+      "title": "How Yellow Pages Went From $18 Billion to Zero in 8 Years",
+      "slug": "yellowpages",
+      "hook": "The Yellow Pages book was in every American household. $18 billion a year in advertising. Then Google changed one word.",
+      "topic": "Yellow Pages",
+      "filename": "day_26_yellowpages.txt",
+      "keywords": "Yellow Pages, advertising, directory, Google, local search, print"
+    },
+    {
+      "day": 27,
+      "title": "The Fall of NBC News: How the Nightly News Lost 80% of Its Audience",
+      "slug": "nbc",
+      "hook": "In 1990, 52 million Americans watched the evening news every night. By 2020, that number was under 15 million.",
+      "topic": "Network News Decline",
+      "filename": "day_27_nbc.txt",
+      "keywords": "NBC, news, television, cable, social media, journalism"
+    },
+    {
+      "day": 28,
+      "title": "Groupon: The Fastest IPO Since Google — Then the Fastest Collapse",
+      "slug": "groupon",
+      "hook": "Groupon's IPO was the biggest since Google. Investors went crazy. Two years later, 90% of the value was gone.",
+      "topic": "Groupon",
+      "filename": "day_28_groupon.txt",
+      "keywords": "Groupon, daily deals, startup, IPO, Andrew Mason, e-commerce"
+    },
+    {
+      "day": 29,
+      "title": "How Polaroid Failed Twice: First Digital, Then Instant",
+      "slug": "polaroid",
+      "hook": "Polaroid invented instant photography. They had 20,000 employees and $3 billion in revenue. Then they made every wrong decision.",
+      "topic": "Polaroid",
+      "filename": "day_29_polaroid.txt",
+      "keywords": "Polaroid, instant photography, Edwin Land, film, digital, bankruptcy"
+    },
+    {
+      "day": 30,
+      "title": "The Fall of Abercrombie & Fitch: When Cool Becomes Toxic",
+      "slug": "abercrombie",
+      "hook": "Abercrombie & Fitch was the most desired brand for American teenagers. Then the CEO said something that changed everything.",
+      "topic": "Abercrombie & Fitch",
+      "filename": "day_30_abercrombie.txt",
+      "keywords": "Abercrombie, fashion, retail, Mike Jeffries, branding, teenagers"
+    },
+    {
+      "day": 31,
+      "title": "How Twitter Went From $44 Billion to $440 Million in 24 Months",
+      "slug": "twitter",
+      "hook": "Twitter was worth $44 billion. Then Elon Musk bought it for $44 billion. Today, it's reportedly worth less than $20 billion.",
+      "topic": "Twitter/X",
+      "filename": "day_31_twitter.txt",
+      "keywords": "Twitter, X, Elon Musk, social media, acquisition, valuation"
+    },
+    {
+      "day": 32,
+      "title": "The Collapse of Wirecard: Germany's Biggest Corporate Fraud",
+      "slug": "wirecard",
+      "hook": "Wirecard was in Germany's prestigious DAX index. A €24 billion fintech giant. Then auditors discovered €1.9 billion in cash didn't exist.",
+      "topic": "Wirecard",
+      "filename": "day_32_wirecard.txt",
+      "keywords": "Wirecard, fraud, Germany, fintech, DAX, accounting"
+    },
+    {
+      "day": 33,
+      "title": "How Blockbuster's CEO Turned Down Netflix for $50 Million",
+      "slug": "netflix",
+      "hook": "In 2000, Netflix's founders flew to Dallas and offered to sell their company to Blockbuster for $50 million. They were laughed out of the room.",
+      "topic": "Netflix vs Blockbuster",
+      "filename": "day_33_netflix.txt",
+      "keywords": "Netflix, Blockbuster, Reed Hastings, Marc Randolph, streaming, DVD"
+    },
+    {
+      "day": 34,
+      "title": "The Rise and Fall of Gatsby: How a $1 Billion Luxury App Burned Through Everything",
+      "slug": "quibi2",
+      "hook": "A luxury tech startup raised $1 billion, hired from Apple and Google, and burned through it all chasing customers who didn't exist.",
+      "topic": "Startup Burn Rate",
+      "filename": "day_34_startup.txt",
+      "keywords": "startup, burn rate, venture capital, tech, luxury, failure"
+    },
+    {
+      "day": 35,
+      "title": "How American Airlines Killed Loyalty — And Almost Killed Themselves",
+      "slug": "americanairlines",
+      "hook": "American Airlines invented the frequent flyer program in 1981. It changed travel forever. Then they almost destroyed it.",
+      "topic": "American Airlines",
+      "filename": "day_35_american.txt",
+      "keywords": "American Airlines, frequent flyer, AAdvantage, airline, loyalty"
+    },
+    {
+      "day": 36,
+      "title": "The Last Video Store on Earth: Why One Shop in Oregon Still Rents DVDs",
+      "slug": "lastvideo",
+      "hook": "Blockbuster had 9,000 stores. Today, exactly one survives — in Bend, Oregon. This is the story of how it stayed alive.",
+      "topic": "Last Blockbuster",
+      "filename": "day_36_lastvideo.txt",
+      "keywords": "Blockbuster, last store, Bend Oregon, nostalgia, DVD, retro"
+    }
+  ]
+}

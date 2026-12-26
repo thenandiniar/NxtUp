@@ -1,0 +1,20 @@
+[HOOK]
+In 2000, Yahoo was the gateway to the internet. It was worth $125 billion. It had the chance to buy Google for $1 million — they said no. It had the chance to buy Facebook for $1 billion — they hesitated. By 2017, the entire company sold for $4.48 billion. This is how $125 billion became $4 billion.
+
+[SCENE 1: THE PORTAL]
+Jerry Yang and David Filo met as electrical engineering PhD students at Stanford in 1994. They shared a trailer on campus and a passion for the early web. They created "Jerry and David's Guide to the World Wide Web" — a manually curated directory of websites organized by category. It was renamed Yahoo: Yet Another Hierarchical Organized Oracle. By 1996, Yahoo was the most popular site on the internet. It was the front page of the web. Search, email, news, weather, stock quotes, chat rooms, shopping — all under one yellow roof. Yahoo wasn't just a company. It was how most people experienced the internet.
+
+[SCENE 2: THE GOOGLE THAT GOT AWAY]
+In 1998, two Stanford PhD students named Larry Page and Sergey Brin built a search engine called Google. It used a new algorithm called PageRank that ranked results by how many other pages linked to them. The results were dramatically better than Yahoo's directory-based search. In 2002, Yahoo's CEO Terry Semel met with the Google founders. Google offered to sell their entire company for $1 billion. Yahoo said no. Instead, Yahoo signed a deal to use Google as its default search provider. By 2006, when Yahoo finally tried to build its own competitive search technology, Google was generating $10 billion in annual revenue and had an IPO valuation of $52 billion. Yahoo had missed the most valuable technology company in the world.
+
+[SCENE 3: THE MICROSOFT OFFER]
+In 2008, Microsoft's Steve Ballmer offered $44.6 billion for Yahoo. It was a 62 percent premium over Yahoo's current stock price. Yahoo's board considered it seriously — and then rejected it as too low. The board believed Yahoo was worth more. By the time they tried to renegotiate, Microsoft had walked away. Yahoo's stock continued its decline.
+
+[SCENE 4: THE FACEBOOK INVESTMENT]
+Here's where the story gets truly painful. In 2006, Yahoo had the chance to buy Facebook for $1 billion. Marissa Mayer, then Yahoo's head of products, reportedly urged the deal. But Yahoo's CEO at the time, Terry Semel, thought the price was too high for a company with no revenue. Yahoo lowballed Facebook to $850 million. Mark Zuckerberg walked out. Yahoo did buy a 1.6 percent stake in Facebook later — but by then, the opportunity to acquire the entire company was gone.
+
+[SCENE 5: THE MARISSA MAYER YEARS]
+In 2012, Yahoo hired Marissa Mayer from Google as CEO. She was 37, one of Silicon Valley's most celebrated executives, and she was tasked with reinventing a company that had lost its way. Mayer made bold moves: she acquired Tumblr for $1.1 billion, redesigned Yahoo's products, and tried to make Yahoo cool again. Tumblr was supposed to be Yahoo's social media play — the answer to Facebook and Twitter. Instead, Tumblr never generated significant revenue. Mayer wrote down $900 million of the acquisition value. By 2016, Yahoo's core internet business was sold to Verizon for $4.48 billion — the same company that once had a market cap of $125 billion.
+
+[OUTRO]
+Yahoo didn't die from a single mistake. It died from a thousand small decisions to be safe instead of bold, to negotiate instead of commit, to protect the present instead of buying the future. Subscribe for daily business documentaries.

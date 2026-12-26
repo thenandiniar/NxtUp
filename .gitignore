@@ -10,3 +10,17 @@ prototype/.demo-*
 prototype/.reviewed-official-sources.json
 *.sqlite*
 *.log
+
+# Faceless Documentary Pipeline
+.venv/
+__pycache__/
+*.pyc
+output/*.mp4
+output/*.mp3
+output/*.wav
+output/*.srt
+output/*.ass
+output/temp_clips/
+output/scene_audio/
+assets/broll_cache/
+*.temp.mp4

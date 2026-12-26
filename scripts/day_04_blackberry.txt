@@ -1,0 +1,17 @@
+[HOOK]
+In 2009, BlackBerry controlled 50 percent of the US smartphone market and 20 percent globally. Every CEO, every banker, every politician had one. The clicky keyboard was a status symbol. By 2014, BlackBerry's market share was 0.5 percent. This is the story of the fastest collapse in tech history.
+
+[SCENE 1: THE CRACKBERRY ERA]
+Research In Motion — RIM — was founded in 1984 by Mike Lazaridis, a Greek-Canadian engineer from Waterloo, Ontario. In 1999, RIM launched the BlackBerry 850, a two-way pager with a tiny keyboard and email capability. Business professionals fell in love. For the first time, you could read and respond to email from anywhere. Not from a desk — from a cab, a restaurant, a beach. By 2006, the BlackBerry was essential. It wasn't a luxury — it was infrastructure. The US military used BlackBerry. Wall Street used BlackBerry. The White House used BlackBerry. At peak, BlackBerry had 85 million subscribers worldwide. The company's valuation reached $83 billion.
+
+[SCENE 2: THE IPHONE ARRIVES]
+On January 9, 2007, Steve Jobs walked onto the Macworld stage in San Francisco and pulled an iPhone from his jeans pocket. "An iPod, a phone, and an internet communicator," he announced. "Are you getting it? These are not three separate devices — this is one device." BlackBerry's executives watched from Waterloo, Ontario, and they didn't panic. They couldn't see why they should. The iPhone had no physical keyboard. It had no push email — not real push, not BlackBerry push. It had terrible battery life. It couldn't even do copy and paste. To the BlackBerry team, the iPhone was a toy. A consumer device. It wasn't for business. They were catastrophically wrong.
+
+[SCENE 3: THE ANDROID FLOOD]
+While BlackBerry debated how to respond to the iPhone, Google launched Android in 2008. The first Android phone, the HTC Dream, was modest. But Google's strategy was clear: they would give Android away for free to every phone manufacturer on Earth. Samsung, LG, HTC, Motorola — suddenly, every company was making touchscreen smartphones running a free operating system. Prices plummeted. Within two years, you could buy an Android phone for $50 with no contract. BlackBerry's strategy had always been to sell premium devices to business users through carriers. They had no answer for a $50 touchscreen that did everything an iPhone did.
+
+[SCENE 4: TOO LATE, TOO LITTLE]
+BlackBerry's response came in 2011 with the BlackBerry PlayBook tablet and in 2013 with BlackBerry 10, a completely new operating system. Both were too late. The app gap was unbridgeable. Developers had moved to iOS and Android. BlackBerry's app store had a fraction of the offerings. By the time BlackBerry 10 launched, Android had 75 percent of the global market. Apple had 18 percent. BlackBerry's share was rounding-error territory. In 2016, BlackBerry announced it would stop manufacturing phones entirely.
+
+[OUTRO]
+BlackBerry's problem wasn't that they made a bad phone. They made a great phone — for 2005. They optimized for email, for keyboards, for business users. But the world moved to touchscreens, to apps, to consumers. And BlackBerry never figured out that in the smartphone era, consumers set the standard. Subscribe for daily documentaries.

@@ -1,0 +1,30 @@
+# Faceless Documentary Pipeline – Python Dependencies
+# Install: pip install -r requirements.txt
+# ALL packages are 100% free and open-source.
+
+# Core rendering
+moviepy>=1.0.3
+Pillow>=10.0.0
+
+# Audio processing
+pydub>=0.25.1
+numpy>=1.24.0
+
+# TTS (text-to-speech) — Edge TTS is free, no API key needed
+edge-tts>=6.1.9
+
+# Transcription (word-level timestamps) — faster-whisper runs locally
+faster-whisper>=0.10.0
+
+# Gemini API — for script generation & enhancement (free tier)
+google-generativeai>=0.8.0
+
+# HTTP & API
+requests>=2.31.0
+aiohttp>=3.9.0
+
+# Environment variables
+python-dotenv>=1.0.0
+
+# Utilities
+tqdm>=4.66.0
