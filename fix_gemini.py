@@ -117,7 +117,7 @@ def generate_metadata(title: str, transcript: str, **kwargs) -> dict:
 def generate_scene_image(scene_title, narration, scene_index, output_path=None, style="cinematic documentary"):
     """
     Generate a cinematic image for a scene using Pollinations.ai (free, no API key).
-    Uses POST to avoid URL length limits.
+    Uses GET with prompt in URL path.
     """
     import time
 
@@ -133,35 +133,30 @@ def generate_scene_image(scene_title, narration, scene_index, output_path=None, 
 
     output_path.parent.mkdir(parents=True, exist_ok=True)
 
-    # Build SHORT prompt (Pollinations works better with concise prompts)
+    # Build SHORT prompt
     prompt = _build_short_prompt(scene_title, narration, scene_index)
 
     try:
-        # Delay to avoid rate limiting
+        # Delay between requests to avoid rate limiting (5 seconds)
         if scene_index > 0:
-            time.sleep(2)
+            time.sleep(5)
 
-        # Use POST with JSON body
-        url = "https://image.pollinations.ai/"
-        payload = json.dumps({
-            "prompt": prompt,
-            "width": 1920,
-            "height": 1080,
-            "nologo": True,
-            "seed": scene_index * 42 + 7,
-            "model": "flux"
-        }).encode("utf-8")
+        # Pollinations.ai GET endpoint - prompt goes in URL path
+        # Only allow safe chars in URL path
+        safe_prompt = ""
+        for c in prompt:
+            if c.isalnum() or c in " ,.-!":
+                safe_prompt += c
+            else:
+                safe_prompt += " "
+        safe_prompt = " ".join(safe_prompt.split())[:200]  # Max 200 chars
 
-        req = urllib.request.Request(
-            url,
-            data=payload,
-            headers={
-                "Content-Type": "application/json",
-                "User-Agent": "Mozilla/5.0"
-            }
-        )
+        encoded = urllib.parse.quote(safe_prompt, safe="")
+        url = "https://image.pollinations.ai/prompt/" + encoded + "?width=1280&height=720&nologo=true&seed=" + str(scene_index * 17 + 3)
 
-        print("  [IMAGE] Generating image for Scene %d..." % (scene_index + 1))
+        print("  [IMAGE] Generating Scene %d..." % (scene_index + 1))
+        req = urllib.request.Request(url, headers={"User-Agent": "FacelessPipeline/1.0"})
+
         with urllib.request.urlopen(req, timeout=90) as resp:
             image_data = resp.read()
 
