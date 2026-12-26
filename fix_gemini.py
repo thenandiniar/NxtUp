@@ -229,6 +229,12 @@ def _build_image_prompt(scene_title, narration, scene_index, style):
 
 target = Path("pipeline/gemini_enhancer.py")
 target.write_text(code, encoding="utf-8")
+
+# Add function aliases for compatibility
+with open(target, "a", encoding="utf-8") as f:
+    f.write("\n\n# Aliases for backward compatibility\n")
+    f.write("generate_metadata_with_gemini = generate_metadata\n")
+
 print("[OK] Fixed gemini_enhancer.py with REST API image generation")
 print("[OK] No SDK dependency - uses urllib only")
 
