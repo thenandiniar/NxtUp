@@ -116,21 +116,16 @@ def generate_metadata(title: str, transcript: str, **kwargs) -> dict:
 
 def generate_scene_image(scene_title, narration, scene_index, output_path=None, style="cinematic documentary"):
     """
-    Generate a cinematic image for a scene using Gemini 2.0 Flash image generation.
-    Uses REST API directly - no SDK dependency needed.
+    Generate a cinematic image for a scene using Pollinations.ai (free, no API key).
     """
-    api_key = os.getenv("GEMINI_API_KEY", "").strip()
-    if not api_key:
-        return None
-
     if output_path is None:
-        output_path = BROLL_CACHE_DIR / ("gemini_scene_%02d.png" % scene_index)
+        output_path = BROLL_CACHE_DIR / ("scene_%02d.jpg" % scene_index)
     else:
         output_path = Path(output_path)
 
     # Skip if already generated
     if output_path.exists() and output_path.stat().st_size > 1000:
-        print("  [GEMINI] Using cached image: " + output_path.name)
+        print("  [IMAGE] Using cached image: " + output_path.name)
         return output_path
 
     output_path.parent.mkdir(parents=True, exist_ok=True)
@@ -139,53 +134,25 @@ def generate_scene_image(scene_title, narration, scene_index, output_path=None, 
     prompt = _build_image_prompt(scene_title, narration, scene_index, style)
 
     try:
-        url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash-exp-image-generation:generateContent?key=" + api_key
-        payload = json.dumps({
-            "contents": [{"parts": [{"text": prompt}]}],
-            "generationConfig": {"responseModalities": ["IMAGE", "TEXT"]}
-        }).encode("utf-8")
+        # Pollinations.ai - free, no API key, just encode the prompt in URL
+        encoded_prompt = urllib.parse.quote(prompt)
+        url = "https://image.pollinations.ai/prompt/" + encoded_prompt + "?width=1920&height=1080&nologo=true&seed=" + str(scene_index * 42)
 
-        req = urllib.request.Request(
-            url,
-            data=payload,
-            headers={"Content-Type": "application/json"}
-        )
+        print("  [IMAGE] Generating image for Scene %d..." % (scene_index + 1))
+        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
 
-        print("  [GEMINI] Requesting image generation for Scene %d..." % (scene_index + 1))
-        with urllib.request.urlopen(req, timeout=120) as resp:
-            result = json.loads(resp.read())
+        with urllib.request.urlopen(req, timeout=60) as resp:
+            image_data = resp.read()
 
-        # Extract image from response
-        candidates = result.get("candidates", [])
-        if not candidates:
-            print("  [GEMINI] No candidates for Scene %d" % (scene_index + 1))
-            return None
+        final_path = output_path.with_suffix(".jpg")
+        with open(final_path, "wb") as f:
+            f.write(image_data)
 
-        parts = candidates[0].get("content", {}).get("parts", [])
-        for part in parts:
-            inline_data = part.get("inlineData", {})
-            if inline_data.get("data"):
-                image_b64 = inline_data["data"]
-                final_path = output_path.with_suffix(".png")
-                with open(final_path, "wb") as f:
-                    f.write(base64.b64decode(image_b64))
-                print("  [GEMINI] Generated image for Scene %d: %s" % (scene_index + 1, final_path.name))
-                return final_path
+        print("  [IMAGE] ✓ Generated image for Scene %d: %s (%d bytes)" % (scene_index + 1, final_path.name, len(image_data)))
+        return final_path
 
-        # Check for errors in response
-        error_info = result.get("promptFeedback", {})
-        if error_info:
-            print("  [GEMINI] API error: " + str(error_info))
-
-        print("  [GEMINI] No image data in response for Scene %d" % (scene_index + 1))
-        return None
-
-    except urllib.error.HTTPError as e:
-        error_body = e.read().decode("utf-8", errors="replace") if e.fp else ""
-        print("  [GEMINI] HTTP error %d for Scene %d: %s" % (e.code, scene_index + 1, error_body[:200]))
-        return None
     except Exception as e:
-        print("  [GEMINI] Image generation failed for Scene %d: %s" % (scene_index + 1, str(e)))
+        print("  [IMAGE] Generation failed for Scene %d: %s" % (scene_index + 1, str(e)))
         return None
 
 
