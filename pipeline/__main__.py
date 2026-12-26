@@ -35,7 +35,7 @@ from pipeline.short import render_short
 from pipeline.metadata import generate_metadata
 from pipeline.gemini_enhancer import (
     is_gemini_available, generate_script_from_topic,
-    enhance_script, generate_metadata_with_gemini
+    enhance_script, generate_metadata as generate_metadata_with_gemini
 )
 
 
