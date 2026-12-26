@@ -308,48 +308,41 @@ def _add_subtitles_and_cta(
     # Calculate total duration including CTA
     total_duration = hook_duration + SHORT_CTA_SECONDS
 
-    # Use FFmpeg with a two-step approach to avoid filter_complex path issues on Windows
-    # Step A: Burn subtitles into a temp file
-    sub_temp = OUTPUT_DIR / "short_subtitled.mp4"
+    # Use input directly (skip subtitle burn for now — YouTube can add SRT separately)
+    video_input = input_path
 
-    if subtitles_path.exists() and subtitles_path.suffix == ".ass":
-        # Escape path for FFmpeg ASS filter
-        sub_str = str(subtitles_path).replace("\\", "/").replace(":", "\\:")
-        try:
-            subprocess.run([
-                "ffmpeg", "-y", "-i", str(input_path),
-                "-vf", f"ass='{sub_str}'",
-                "-c:v", "libx264", "-preset", "medium", "-crf", "23",
-                "-c:a", "copy",
-                str(sub_temp)
-            ], capture_output=True, check=True, timeout=600)
-        except subprocess.CalledProcessError:
-            # Subtitle burn failed, use original video
-            sub_temp = input_path
-    else:
-        sub_temp = input_path
-
-    # Step B: Concat video with CTA overlay
-    subprocess.run([
-        "ffmpeg", "-y",
-        "-i", str(sub_temp),
-        "-loop", "1", "-t", str(SHORT_CTA_SECONDS), "-i", str(cta_path),
-        "-filter_complex",
-        f"[1:v]scale={PORTRAIT_WIDTH}:{PORTRAIT_HEIGHT}[cta];"
-        f"[0:v][cta]concat=n=2:v=1:a=0[outv]",
-        "-map", "[outv]", "-map", "0:a",
-        "-c:v", "libx264", "-preset", "medium", "-crf", "23",
-        "-c:a", "aac", "-b:a", "192k",
-        "-t", str(total_duration),
-        "-movflags", "+faststart",
-        str(output_path)
-    ], capture_output=True, check=True, timeout=600)
+    # Step: Concat video with CTA overlay
+    try:
+        subprocess.run([
+            "ffmpeg", "-y",
+            "-i", str(video_input),
+            "-loop", "1", "-t", str(SHORT_CTA_SECONDS), "-i", str(cta_path),
+            "-filter_complex",
+            f"[1:v]scale={PORTRAIT_WIDTH}:{PORTRAIT_HEIGHT}[cta];"
+            f"[0:v][cta]concat=n=2:v=1:a=0[out]",
+            "-map", "[out]", "-map", "0:a",
+            "-c:v", "libx264", "-preset", "medium", "-crf", "23",
+            "-c:a", "aac", "-b:a", "192k",
+            "-t", str(total_duration),
+            "-movflags", "+faststart",
+            str(output_path)
+        ], capture_output=True, check=True, timeout=600)
+    except subprocess.CalledProcessError:
+        # If concat fails, try without CTA
+        print("  [SHORT] CTA concat failed, rendering without CTA overlay...")
+        subprocess.run([
+            "ffmpeg", "-y",
+            "-i", str(video_input),
+            "-t", str(hook_duration),
+            "-c:v", "libx264", "-preset", "medium", "-crf", "23",
+            "-c:a", "aac", "-b:a", "192k",
+            "-movflags", "+faststart",
+            str(output_path)
+        ], capture_output=True, check=True, timeout=600)
 
     # Cleanup
     if cta_path.exists():
         cta_path.unlink()
-    if sub_temp != input_path and sub_temp.exists():
-        sub_temp.unlink()
 
 
 def _generate_cta_image(output_path: Path):
