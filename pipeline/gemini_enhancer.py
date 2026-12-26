@@ -226,6 +226,7 @@ def generate_scene_image(
 ) -> Optional[Path]:
     """
     Generate a cinematic image for a scene using Gemini 2.0 Flash.
+    Uses REST API directly — no package dependency.
 
     Args:
         scene_title: Scene title (e.g., "The Empire")
@@ -256,36 +257,50 @@ def generate_scene_image(
     prompt = _build_image_prompt(scene_title, narration, scene_index, style)
 
     try:
-        import google.generativeai as genai
-        genai.configure(api_key=api_key)
+        import json
+        import urllib.request
+        import base64
 
-        # Use the image generation model
-        model = genai.GenerativeModel("gemini-2.0-flash-exp-image-generation")
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash-exp-image-generation:generateContent?key={api_key}"
 
-        response = model.generate_content(
-            prompt,
-            generation_config=genai.GenerationConfig(
-                response_modalities=["TEXT", "IMAGE"]
-            )
+        payload = {
+            "contents": [{"parts": [{"text": prompt}]}],
+            "generationConfig": {
+                "responseModalities": ["TEXT", "IMAGE"]
+            }
+        }
+
+        data = json.dumps(payload).encode("utf-8")
+        req = urllib.request.Request(
+            url,
+            data=data,
+            headers={"Content-Type": "application/json"}
         )
 
-        # Extract image from response
-        for part in response.candidates[0].content.parts:
-            if hasattr(part, 'inline_data') and part.inline_data:
-                image_data = part.inline_data.data
-                mime_type = part.inline_data.mime_type
+        with urllib.request.urlopen(req, timeout=60) as response:
+            result = json.loads(response.read().decode("utf-8"))
 
-                # Determine file extension
+        # Extract image from response
+        candidates = result.get("candidates", [])
+        if not candidates:
+            print(f"  [GEMINI] No candidates for Scene {scene_index + 1}")
+            return None
+
+        for part in candidates[0].get("content", {}).get("parts", []):
+            inline_data = part.get("inlineData", {})
+            if inline_data and inline_data.get("data"):
+                image_b64 = inline_data["data"]
+                mime_type = inline_data.get("mimeType", "image/png")
+
                 ext = ".png" if "png" in mime_type else ".jpg"
                 final_path = output_path.with_suffix(ext)
 
                 with open(final_path, "wb") as f:
-                    f.write(image_data)
+                    f.write(base64.b64decode(image_b64))
 
-                print(f"  [GEMINI] Generated image for Scene {scene_index + 1}: {final_path.name}")
+                print(f"  [GEMINI] ✓ Generated image for Scene {scene_index + 1}: {final_path.name}")
                 return final_path
 
-        # If no image in response, return None
         print(f"  [GEMINI] No image in response for Scene {scene_index + 1}")
         return None
 
