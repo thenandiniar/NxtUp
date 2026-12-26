@@ -117,7 +117,10 @@ def generate_metadata(title: str, transcript: str, **kwargs) -> dict:
 def generate_scene_image(scene_title, narration, scene_index, output_path=None, style="cinematic documentary"):
     """
     Generate a cinematic image for a scene using Pollinations.ai (free, no API key).
+    Uses POST to avoid URL length limits.
     """
+    import time
+
     if output_path is None:
         output_path = BROLL_CACHE_DIR / ("scene_%02d.jpg" % scene_index)
     else:
@@ -130,29 +133,47 @@ def generate_scene_image(scene_title, narration, scene_index, output_path=None, 
 
     output_path.parent.mkdir(parents=True, exist_ok=True)
 
-    # Build image prompt
-    prompt = _build_image_prompt(scene_title, narration, scene_index, style)
+    # Build SHORT prompt (Pollinations works better with concise prompts)
+    prompt = _build_short_prompt(scene_title, narration, scene_index)
 
     try:
-        # Pollinations.ai - free, no API key, just encode the prompt in URL
-        encoded_prompt = urllib.parse.quote(prompt)
-        url = "https://image.pollinations.ai/prompt/" + encoded_prompt + "?width=1920&height=1080&nologo=true&seed=" + str(scene_index * 42)
+        # Delay to avoid rate limiting
+        if scene_index > 0:
+            time.sleep(2)
+
+        # Use POST with JSON body
+        url = "https://image.pollinations.ai/"
+        payload = json.dumps({
+            "prompt": prompt,
+            "width": 1920,
+            "height": 1080,
+            "nologo": True,
+            "seed": scene_index * 42 + 7,
+            "model": "flux"
+        }).encode("utf-8")
+
+        req = urllib.request.Request(
+            url,
+            data=payload,
+            headers={
+                "Content-Type": "application/json",
+                "User-Agent": "Mozilla/5.0"
+            }
+        )
 
         print("  [IMAGE] Generating image for Scene %d..." % (scene_index + 1))
-        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-
-        with urllib.request.urlopen(req, timeout=60) as resp:
+        with urllib.request.urlopen(req, timeout=90) as resp:
             image_data = resp.read()
 
         final_path = output_path.with_suffix(".jpg")
         with open(final_path, "wb") as f:
             f.write(image_data)
 
-        print("  [IMAGE] ✓ Generated image for Scene %d: %s (%d bytes)" % (scene_index + 1, final_path.name, len(image_data)))
+        print("  [IMAGE] OK Scene %d: %s (%d bytes)" % (scene_index + 1, final_path.name, len(image_data)))
         return final_path
 
     except Exception as e:
-        print("  [IMAGE] Generation failed for Scene %d: %s" % (scene_index + 1, str(e)))
+        print("  [IMAGE] Failed Scene %d: %s" % (scene_index + 1, str(e)[:100]))
         return None
 
 
@@ -192,6 +213,34 @@ def _build_image_prompt(scene_title, narration, scene_index, style):
         "professional documentary film quality, rich colors and deep contrast, "
         "evocative mood matching the scene emotional tone"
     )
+
+
+def _build_short_prompt(scene_title, narration, scene_index):
+    """Build a concise prompt for Pollinations.ai (under 150 chars)."""
+    themes = {
+        "hook": "dramatic cinematic shot, dark moody lighting",
+        "empire": "grand 1980s retail store, golden warm tones, prosperity",
+        "rival": "corporate rivalry, tension, split composition",
+        "decline": "abandoned store, decay, muted sad colors",
+        "crisis": "chaos, urgency, dramatic red shadows",
+        "death": "ruins, abandonment, cold blue atmosphere",
+        "bleed": "corporate office, stress, falling numbers",
+        "meeting": "1990s boardroom, executives, tension",
+        "lesson": "reflective contemplative scene, warm light",
+        "outro": "cinematic closing shot, memorable",
+    }
+
+    theme = "cinematic documentary photography, dramatic lighting"
+    title_lower = scene_title.lower()
+    for key, desc in themes.items():
+        if key in title_lower:
+            theme = desc
+            break
+
+    # Extract key visual from first 100 chars of narration
+    snippet = narration[:100].replace("\\n", " ").strip()
+
+    return "Photorealistic cinematic scene: " + theme + ". " + snippet
 '''
 
 target = Path("pipeline/gemini_enhancer.py")
