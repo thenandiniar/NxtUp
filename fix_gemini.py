@@ -116,13 +116,13 @@ def generate_metadata(title: str, transcript: str, **kwargs) -> dict:
 
 def generate_scene_image(scene_title, narration, scene_index, output_path=None, style="cinematic documentary"):
     """
-    Generate a cinematic image for a scene using Pollinations.ai (free, no API key).
-    Uses GET with prompt in URL path.
+    Generate a cinematic image for a scene using Hugging Face Stable Diffusion.
+    Free, no API key required for public models.
     """
     import time
 
     if output_path is None:
-        output_path = BROLL_CACHE_DIR / ("scene_%02d.jpg" % scene_index)
+        output_path = BROLL_CACHE_DIR / ("scene_%02d.png" % scene_index)
     else:
         output_path = Path(output_path)
 
@@ -137,30 +137,37 @@ def generate_scene_image(scene_title, narration, scene_index, output_path=None, 
     prompt = _build_short_prompt(scene_title, narration, scene_index)
 
     try:
-        # Delay between requests to avoid rate limiting (5 seconds)
+        # Small delay to be polite to the API
         if scene_index > 0:
-            time.sleep(5)
+            time.sleep(1)
 
-        # Pollinations.ai GET endpoint - prompt goes in URL path
-        # Only allow safe chars in URL path
-        safe_prompt = ""
-        for c in prompt:
-            if c.isalnum() or c in " ,.-!":
-                safe_prompt += c
-            else:
-                safe_prompt += " "
-        safe_prompt = " ".join(safe_prompt.split())[:200]  # Max 200 chars
+        # Hugging Face Inference API - Stable Diffusion XL
+        # Free tier, no API key required for public models
+        url = "https://api-inference.huggingface.co/models/stabilityai/stable-diffusion-xl-base-1.0"
 
-        encoded = urllib.parse.quote(safe_prompt, safe="")
-        url = "https://image.pollinations.ai/prompt/" + encoded + "?width=1280&height=720&nologo=true&seed=" + str(scene_index * 17 + 3)
+        payload = json.dumps({
+            "inputs": prompt,
+            "parameters": {
+                "width": 1280,
+                "height": 720,
+                "num_inference_steps": 30,
+                "guidance_scale": 7.5
+            }
+        }).encode("utf-8")
+
+        # Optional: add HF token if available
+        headers = {"Content-Type": "application/json"}
+        hf_token = os.getenv("HF_TOKEN", "").strip()
+        if hf_token:
+            headers["Authorization"] = "Bearer " + hf_token
 
         print("  [IMAGE] Generating Scene %d..." % (scene_index + 1))
-        req = urllib.request.Request(url, headers={"User-Agent": "FacelessPipeline/1.0"})
+        req = urllib.request.Request(url, data=payload, headers=headers)
 
-        with urllib.request.urlopen(req, timeout=90) as resp:
+        with urllib.request.urlopen(req, timeout=120) as resp:
             image_data = resp.read()
 
-        final_path = output_path.with_suffix(".jpg")
+        final_path = output_path.with_suffix(".png")
         with open(final_path, "wb") as f:
             f.write(image_data)
 
