@@ -1,0 +1,17 @@
+[HOOK]
+Adam Neumann turned shared office space into a $47 billion empire. He had SoftBank's money, celebrity investors, and a vision to "elevate the world's consciousness." Then he filed an S-1 that terrified every investor on Wall Street. WeWork's IPO became the most spectacular collapse in startup history.
+
+[SCENE 1: THE VISION]
+Adam Neumann was born in Israel and served in the Israeli Defense Forces. He moved to New York in 2008 and started a company called FlowHire, then a baby clothing company called WeBaby. Neither succeeded. In 2010, Neumann and his business partner Miguel McKelvey founded WeWork. The concept was simple: rent office space in bulk, subdivide it, and rent it to startups and freelancers at a premium. The communal aspect — shared kitchens, beer on tap, networking events — was the differentiator. WeWork wasn't selling desks. They were selling community. By 2014, SoftBank's Masayoshi Son invested $400 million. Son believed Neumann was a once-in-a-generation entrepreneur. He compared him to Steve Jobs.
+
+[SCENE 2: THE EXPLOSION]
+With SoftBank's money, WeWork expanded aggressively. They signed long-term leases on office buildings, renovated them with exposed brick and phone booths, and filled them with members. By 2017, WeWork had 150 locations. By 2018, they had 300 locations in 28 countries. They launched WeLive (co-living), WeGrow (a school), and Rise by We (a restaurant). Neumann's valuation target was $200 billion. In January 2019, SoftBank invested another $2 billion, valuing WeWork at $47 billion. Neumann was worth $6 billion on paper. The company was generating $3 billion in revenue. But they were also losing $1.9 billion a year.
+
+[SCENE 3: THE S-1 DISASTER]
+In August 2019, WeWork filed its S-1 for an IPO. The document revealed everything investors had suspected but couldn't see. WeWork wasn't a tech company. It was a real estate company with a tech valuation. They were signing 15-year leases and renting space on month-to-month terms. The duration mismatch was enormous. Neumann had personally rented properties and subleased them to WeWork at a markup, creating a conflict of interest. The company's governance was chaotic — Neumann's wife was chief culture officer, his sister-in-law was chief brand officer, and his brother was chief community officer. Wall Street was horrified. The IPO was postponed. SoftBank refused to invest more money.
+
+[SCENE 4: THE COLLAPSE]
+Neumann was forced to resign as CEO in September 2019. SoftBank took control and negotiated a bailout. The company's valuation collapsed from $47 billion to $8 billion. WeWork laid off 2,400 employees and closed dozens of locations. In 2021, WeWork went public through a SPAC merger at a valuation of $9 billion. By 2022, the stock had fallen 97 percent. In November 2023, WeWork filed for Chapter 11 bankruptcy. The company that was once worth $47 billion was worth less than $100 million. Adam Neumann walked away with over $1 billion in personal wealth.
+
+[OUTRO]
+WeWork's story is about the danger of confusing a good idea with a good business. Shared office space works. But signing 15-year leases and renting month-to-month is a real estate business, not a tech business. The $47 billion valuation was built on a category error. Subscribe for daily business documentaries.

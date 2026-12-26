@@ -1,0 +1,17 @@
+[HOOK]
+Elizabeth Holmes dropped out of Stanford at 19. By 30, her company was worth $9 billion. She was called the next Steve Jobs. She wore black turtlenecks and spoke in a deep, deliberate voice. Investors included Larry Ellison, Rupert Murdoch, and the Walton family. The technology never worked. Not once.
+
+[SCENE 1: THE PROMISE]
+In 2003, Elizabeth Holmes founded Theranos with a bold vision: a machine that could run hundreds of medical tests from a single drop of blood. No needles. No lab visits. No waiting days for results. Just a finger prick and instant answers. The medical establishment was skeptical. Blood tests require specific volumes and controlled conditions. A single drop seemed impossible. But Holmes was charismatic and convincing. She recruited Channing Robertson, Stanford's dean of engineering, as her first advisor. She secured $6 million in funding. By 2010, she had recruited George Shultz, former US Secretary of State, to her board. Then Henry Kissinger. Then former senators and military leaders. The board was impressive. None of them had medical or scientific expertise.
+
+[SCENE 2: THE FAÇADE]
+Theranos partnered with Walgreens to install blood-testing kiosks in 40 locations across Arizona. Patients would come in, give a finger prick, and receive results within hours. Behind the scenes, the technology was failing catastrophically. The Edison machines — Theranos's proprietary analyzers — produced wildly inaccurate results. Patients were told they had cancer when they didn't. Patients with actual conditions were told they were healthy. Theranos was secretly running most tests on modified commercial analyzers from Siemens and other manufacturers, while telling investors and partners that the results came from their proprietary technology. Employees who raised concerns were fired. Laboratory director Richard Fuisz was terminated after questioning the accuracy of results.
+
+[SCENE 3: THE EXPOSÉ]
+In October 2015, John Carreyrou of The Wall Street Journal published an investigation revealing that Theranos's technology was a fraud. The Edison machines didn't work. Most tests were run on commercial equipment. The accuracy claims were fabricated. Theranos denied everything. Holmes went on television and defended her company. She sued Carreyrou. She sued former employees who spoke to the press. But the evidence was overwhelming. The Centers for Medicare and Medicaid Services inspected Theranos's labs and found "immediate jeopardy" to patients. Walgreens terminated the partnership. Investors sued. The company's valuation collapsed from $9 billion to zero.
+
+[SCENE 4: THE CONSEQUENCES]
+In 2018, the SEC charged Theranos and Holmes with massive fraud. Holmes agreed to return $18.7 million in shares, give up her voting control, and pay a $500,000 penalty — without admitting or denying the charges. In 2022, a federal jury convicted Holmes of four counts of wire fraud. She was sentenced to 11 years in prison. Her business partner and former boyfriend, Ramesh Balwani, was convicted separately and sentenced to nearly 13 years. Theranos dissolved in 2018. The company that promised to revolutionize healthcare left thousands of patients with potentially dangerous incorrect test results.
+
+[OUTRO]
+Theranos is the most dangerous kind of fraud — one that harms people while pretending to help them. Holmes built a cult of personality that blinded investors, regulators, and the media to obvious red flags. The lesson: when someone claims to change the world, demand proof. Subscribe for daily business documentaries.

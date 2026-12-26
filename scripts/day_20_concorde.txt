@@ -1,0 +1,23 @@
+[HOOK]
+Placeholder script. Replace with full documentary content.
+
+[SCENE 1: TITLE]
+Scene 1 narration.
+
+[SCENE 2: TITLE]
+Scene 2 narration.
+
+[SCENE 3: TITLE]
+Scene 3 narration.
+
+[SCENE 4: TITLE]
+Scene 4 narration.
+
+[SCENE 5: TITLE]
+Scene 5 narration.
+
+[SCENE 6: TITLE]
+Scene 6 narration.
+
+[OUTRO]
+Closing and subscribe CTA.
